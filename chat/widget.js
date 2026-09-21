@@ -362,8 +362,10 @@
 
         const num         = document.getElementById('lc-online-num');
         const sidebarNum  = document.getElementById('lc-sidebar-count');
+        const heroNum     = document.getElementById('hero-online-num');
         if (num)        num.textContent        = activeUsers.length;
         if (sidebarNum) sidebarNum.textContent = activeUsers.length;
+        if (heroNum)    heroNum.textContent    = activeUsers.length;
 
         const list = document.getElementById('lc-users-list');
         if (!list) return;
@@ -673,6 +675,10 @@
     const sidebar = document.getElementById('lc-users-sidebar');
     document.getElementById('lc-sidebar-toggle')?.addEventListener('click', () => {
       sidebar?.classList.toggle('lc-hidden');
+    });
+    // Botón interactivo EN LÍNEA en el Hero/Avatar
+    document.getElementById('hero-online-btn')?.addEventListener('click', () => {
+      sidebar?.classList.remove('lc-hidden');
     });
     document.getElementById('lc-sidebar-close')?.addEventListener('click', () => {
       sidebar?.classList.add('lc-hidden');

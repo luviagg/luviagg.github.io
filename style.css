@@ -3501,17 +3501,29 @@ body.theme-matrix-code {
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(10, 10, 10, 0.85);
-  border: 1px solid rgba(0, 240, 255, 0.4);
-  padding: 3px 10px;
+  background: rgba(10, 10, 10, 0.9);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  padding: 4px 12px;
   border-radius: 20px;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 800;
   color: var(--blue);
   display: flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  z-index: 5;
+}
+.online-status:hover {
+  border-color: #ff2a8d;
+  color: #ff2a8d;
+  box-shadow: 0 0 15px rgba(255, 42, 141, 0.5), 0 0 10px rgba(0, 240, 255, 0.3);
+  transform: translateX(-50%) scale(1.06);
 }
 
 .pulse-dot {
