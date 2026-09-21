@@ -84,33 +84,30 @@
         <div id="lc-bar-left">
           <button id="lc-bar-toggle" class="lc-bar-btn" title="Abrir Chat Global">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-            <span>Chat</span>
+            <span>Chat Global</span>
             <div id="lc-badge" class="lc-hidden">0</div>
           </button>
-          <div id="lc-online-pill">
-            <span class="lc-pulse-dot"></span>
-            <span id="lc-online-num">0</span>
-            <span>online</span>
-          </div>
         </div>
         <div id="lc-bar-right">
           <div id="lc-user-area"></div>
+          <button id="lc-sidebar-toggle" class="lc-sidebar-btn" title="Ver lista de conectados">
+            <span class="lc-pulse-dot"></span>
+            <span id="lc-online-num">0</span>
+            <span class="lc-hide-mobile">Conectados</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </button>
         </div>
       </div>
 
-      <!-- Ventana flotante -->
+      <!-- Ventana flotante de Chat -->
       <div id="lc-window" class="lc-hidden">
         <!-- Header -->
         <div id="lc-win-header">
           <div id="lc-win-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-            Chat Global
-            <span id="lc-win-online-count"></span>
+            <span class="lc-neon-dot"></span>
+            <span class="lc-title-pink">Chat</span> <span class="lc-title-blue">Global</span>
           </div>
           <div id="lc-win-actions">
-            <button id="lc-btn-users" title="Usuarios conectados">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-            </button>
             <button id="lc-btn-min" title="Minimizar">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><line x1="5" y1="12" x2="19" y2="12"/></svg>
             </button>
@@ -125,18 +122,11 @@
           <div id="lc-msgs-area">
             <div id="lc-msgs-list">
               <div class="lc-welcome-msg">
-                <div class="lc-welcome-icon">💬</div>
-                <p>¡Bienvenid@ al chat de <strong>Luvia GG</strong>!</p>
-                <p class="lc-welcome-sub">Iniciá sesión para enviar mensajes.</p>
+                <div class="lc-welcome-icon">✨</div>
+                <p>¡Bienvenid@ a <span class="lc-title-pink">LUVIA</span> <span class="lc-title-blue">GG</span> Chat!</p>
+                <p class="lc-welcome-sub">Iniciá sesión con Google para participar.</p>
               </div>
             </div>
-          </div>
-          <div id="lc-users-panel" class="lc-hidden">
-            <div class="lc-panel-title">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-              Conectados
-            </div>
-            <div id="lc-users-list"></div>
           </div>
         </div>
 
@@ -156,6 +146,22 @@
               Iniciar sesión con Google
             </button>
           </div>
+        </div>
+      </div>
+
+      <!-- Barra Lateral Derecha de Conectados (Estilo Facebook Clásico) -->
+      <div id="lc-users-sidebar" class="lc-hidden">
+        <div id="lc-sidebar-header">
+          <div class="lc-sidebar-title">
+            <span class="lc-pulse-dot"></span>
+            <span>CONTACTOS EN LÍNEA (<span id="lc-sidebar-count">0</span>)</span>
+          </div>
+          <button id="lc-sidebar-close" title="Cerrar barra de contactos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div id="lc-users-list">
+          <div class="lc-users-empty">Cargando conectados...</div>
         </div>
       </div>
     `;
@@ -312,10 +318,10 @@
           }
         });
 
-        const num    = document.getElementById('lc-online-num');
-        const winNum = document.getElementById('lc-win-online-count');
-        if (num)    num.textContent    = activeUsers.length;
-        if (winNum) winNum.textContent = activeUsers.length ? `• ${activeUsers.length}` : '';
+        const num         = document.getElementById('lc-online-num');
+        const sidebarNum  = document.getElementById('lc-sidebar-count');
+        if (num)        num.textContent        = activeUsers.length;
+        if (sidebarNum) sidebarNum.textContent = activeUsers.length;
 
         const list = document.getElementById('lc-users-list');
         if (!list) return;
@@ -559,8 +565,13 @@
     document.getElementById('lc-btn-close')?.addEventListener('click', closeWindow);
     document.getElementById('lc-btn-min')?.addEventListener('click', closeWindow);
 
-    document.getElementById('lc-btn-users')?.addEventListener('click', () => {
-      document.getElementById('lc-users-panel')?.classList.toggle('lc-hidden');
+    // Sidebar lateral de conectados estilo Facebook
+    const sidebar = document.getElementById('lc-users-sidebar');
+    document.getElementById('lc-sidebar-toggle')?.addEventListener('click', () => {
+      sidebar?.classList.toggle('lc-hidden');
+    });
+    document.getElementById('lc-sidebar-close')?.addEventListener('click', () => {
+      sidebar?.classList.add('lc-hidden');
     });
 
     document.getElementById('lc-btn-login')?.addEventListener('click', doLogin);

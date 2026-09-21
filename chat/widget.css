@@ -1,31 +1,40 @@
 /* ============================================================
-   LUVIA CHAT WIDGET — Estilos
-   Estética Cyberpunk/Neon acorde al sitio luviagg.github.io
-   Todos los selectores tienen prefijo #lc- para no colisionar
+   LUVIA CHAT WIDGET — Estilos Neón Cyberpunk (Rosa & Celeste)
+   Colores oficiales de Luvia GG: #ff2a8d (Rosa) & #00e5ff (Celeste)
+   Barra lateral derecha para contactos en línea (Estilo Facebook clásico)
    ============================================================ */
 
-/* ── Variables ───────────────────────────────────────────── */
+/* ── Variables de Diseño Luvia Neon ──────────────────────── */
 #lc-root {
-  --lc-accent:      #00ff88;
-  --lc-accent2:     #ff4466;
-  --lc-blue:        #4d9fff;
-  --lc-bg:          #0d1117;
-  --lc-bg2:         #161b22;
-  --lc-bg3:         #1c2333;
-  --lc-border:      rgba(255,255,255,0.08);
-  --lc-text1:       #e6edf3;
-  --lc-text2:       #8b97a8;
-  --lc-text3:       #4a5568;
+  --lc-pink:        #ff2a8d;
+  --lc-pink-glow:   rgba(255, 42, 141, 0.4);
+  --lc-pink-dim:    rgba(255, 42, 141, 0.15);
+  
+  --lc-cyan:        #00e5ff;
+  --lc-cyan-glow:   rgba(0, 229, 255, 0.4);
+  --lc-cyan-dim:    rgba(0, 229, 255, 0.15);
+
+  --lc-bg:          #0b0d13;
+  --lc-bg2:         #131722;
+  --lc-bg3:         #1c2232;
+  --lc-border:      rgba(255, 255, 255, 0.09);
+  --lc-border-neon: rgba(0, 229, 255, 0.25);
+
+  --lc-text1:       #f5f7fa;
+  --lc-text2:       #9ba7b9;
+  --lc-text3:       #59667a;
+
   --lc-bar-h:       52px;
   --lc-win-w:       360px;
-  --lc-win-h:       500px;
+  --lc-win-h:       490px;
+  --lc-sidebar-w:   260px;
   --lc-radius:      14px;
-  --lc-font:        'Outfit', 'Inter', 'Segoe UI', sans-serif;
-  --lc-shadow:      0 8px 32px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,255,136,0.12);
-  --lc-t:           0.18s ease;
+  --lc-font:        'Outfit', 'Inter', system-ui, sans-serif;
+  --lc-shadow:      0 12px 40px rgba(0,0,0,0.8), 0 0 20px rgba(255, 42, 141, 0.15), 0 0 20px rgba(0, 229, 255, 0.15);
+  --lc-t:           0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ── Reset dentro del widget ─────────────────────────────── */
+/* ── Reset básico ────────────────────────────────────────── */
 #lc-root * {
   box-sizing: border-box;
   margin: 0;
@@ -47,74 +56,111 @@
 /* ── Utilidades ──────────────────────────────────────────── */
 #lc-root .lc-hidden { display: none !important; }
 
-/* ── BARRA INFERIOR ──────────────────────────────────────── */
+.lc-title-pink {
+  color: var(--lc-pink);
+  text-shadow: 0 0 10px var(--lc-pink-glow);
+  font-weight: 800;
+}
+.lc-title-blue {
+  color: var(--lc-cyan);
+  text-shadow: 0 0 10px var(--lc-cyan-glow);
+  font-weight: 800;
+}
+
+/* ── BARRA INFERIOR DE NAVEGACIÓN ────────────────────────── */
 #lc-bar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   height: var(--lc-bar-h);
-  background: rgba(13, 17, 23, 0.97);
-  border-top: 1px solid var(--lc-border);
+  background: rgba(11, 13, 19, 0.95);
+  border-top: 1px solid rgba(0, 229, 255, 0.2);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 0 18px;
   z-index: 99990;
   gap: 12px;
   font-family: var(--lc-font);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
 }
 
 #lc-bar-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 #lc-bar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
-/* Botón toggle chat */
+/* Botón toggle Chat Global */
 #lc-bar-toggle {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  background: rgba(0, 255, 136, 0.1);
-  border: 1px solid rgba(0, 255, 136, 0.25);
-  border-radius: 8px;
-  color: var(--lc-accent);
+  gap: 8px;
+  background: linear-gradient(135deg, var(--lc-pink-dim), var(--lc-cyan-dim));
+  border: 1px solid rgba(255, 42, 141, 0.4);
+  border-radius: 9px;
+  color: #fff;
   font-size: 13px;
-  font-weight: 600;
-  padding: 6px 12px;
-  transition: background var(--lc-t), box-shadow var(--lc-t), transform var(--lc-t);
-  letter-spacing: 0.3px;
+  font-weight: 700;
+  padding: 7px 14px;
+  transition: all var(--lc-t);
+  letter-spacing: 0.4px;
+  box-shadow: 0 0 12px rgba(255, 42, 141, 0.15);
 }
 #lc-bar-toggle:hover {
-  background: rgba(0, 255, 136, 0.2);
-  box-shadow: 0 0 12px rgba(0,255,136,0.2);
+  border-color: var(--lc-cyan);
+  box-shadow: 0 0 16px var(--lc-cyan-glow);
   transform: translateY(-1px);
 }
 #lc-bar-toggle svg {
-  flex-shrink: 0;
+  color: var(--lc-cyan);
   width: 16px;
   height: 16px;
 }
 
-/* Badge de notificaciones no leídas */
-#lc-notif-badge {
+/* Botón toggle Contactos en barra */
+#lc-sidebar-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--lc-border);
+  border-radius: 9px;
+  color: var(--lc-text1);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 12px;
+  transition: all var(--lc-t);
+}
+#lc-sidebar-toggle:hover {
+  background: rgba(0, 229, 255, 0.1);
+  border-color: var(--lc-cyan);
+  color: var(--lc-cyan);
+  box-shadow: 0 0 12px var(--lc-cyan-glow);
+}
+#lc-sidebar-toggle svg {
+  color: var(--lc-cyan);
+}
+
+/* Badge de notificaciones */
+#lc-badge {
   position: absolute;
-  top: -7px;
-  right: -7px;
-  background: var(--lc-accent2);
+  top: -6px;
+  right: -6px;
+  background: var(--lc-pink);
   color: #fff;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   min-width: 18px;
   height: 18px;
   border-radius: 9px;
@@ -123,51 +169,52 @@
   justify-content: center;
   padding: 0 4px;
   border: 2px solid var(--lc-bg);
+  box-shadow: 0 0 8px var(--lc-pink-glow);
   animation: lc-pop 0.3s ease;
-}
-
-/* Píldora "N online" */
-#lc-online-pill {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: var(--lc-text2);
-  font-family: var(--lc-font);
-  font-weight: 500;
 }
 
 /* Punto de presencia pulsante */
 .lc-pulse-dot {
   width: 8px;
   height: 8px;
-  background: var(--lc-accent);
+  background: var(--lc-cyan);
   border-radius: 50%;
   display: inline-block;
   position: relative;
+  box-shadow: 0 0 8px var(--lc-cyan);
 }
 .lc-pulse-dot::after {
   content: '';
   position: absolute;
   inset: -3px;
   border-radius: 50%;
-  border: 2px solid var(--lc-accent);
+  border: 2px solid var(--lc-cyan);
   opacity: 0;
   animation: lc-pulse 2s ease-out infinite;
 }
 
-/* Avatar en la barra */
+.lc-neon-dot {
+  width: 9px;
+  height: 9px;
+  background: var(--lc-pink);
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px var(--lc-pink);
+}
+
+/* Avatar del usuario en la barra */
 .lc-bar-av {
   width: 30px;
   height: 30px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(0, 255, 136, 0.4);
+  border: 2px solid var(--lc-cyan);
+  box-shadow: 0 0 8px var(--lc-cyan-glow);
   flex-shrink: 0;
 }
 .lc-bar-name {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--lc-text1);
   max-width: 100px;
   white-space: nowrap;
@@ -180,17 +227,19 @@
   border-radius: 4px;
   transition: color var(--lc-t);
 }
-.lc-logout-btn:hover { color: var(--lc-accent2); }
+.lc-logout-btn:hover {
+  color: var(--lc-pink);
+}
 
-/* ── VENTANA DE CHAT ─────────────────────────────────────── */
+/* ── VENTANA DE CHAT GLOBAL ──────────────────────────────── */
 #lc-window {
   position: fixed;
-  bottom: calc(var(--lc-bar-h) + 10px);
-  right: 16px;
+  bottom: calc(var(--lc-bar-h) + 12px);
+  right: calc(var(--lc-sidebar-w) + 24px);
   width: var(--lc-win-w);
   height: var(--lc-win-h);
   background: var(--lc-bg);
-  border: 1px solid rgba(0,255,136,0.15);
+  border: 1px solid rgba(0, 229, 255, 0.25);
   border-radius: var(--lc-radius);
   box-shadow: var(--lc-shadow);
   display: flex;
@@ -198,7 +247,7 @@
   z-index: 99995;
   overflow: hidden;
   font-family: var(--lc-font);
-  animation: lc-slide-up 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  animation: lc-slide-up 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Header de la ventana */
@@ -208,28 +257,21 @@
   justify-content: space-between;
   background: var(--lc-bg2);
   border-bottom: 1px solid var(--lc-border);
-  padding: 10px 12px;
+  padding: 11px 14px;
   flex-shrink: 0;
 }
 #lc-win-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--lc-text1);
-  letter-spacing: 0.3px;
-}
-#lc-win-online-count {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--lc-accent);
-  margin-left: 2px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
 }
 #lc-win-actions {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 #lc-win-actions button {
   width: 26px;
@@ -239,58 +281,59 @@
   align-items: center;
   justify-content: center;
   color: var(--lc-text2);
-  transition: background var(--lc-t), color var(--lc-t);
+  transition: all var(--lc-t);
 }
 #lc-win-actions button:hover {
   background: rgba(255,255,255,0.06);
-  color: var(--lc-text1);
+  color: #fff;
 }
 #lc-win-actions .lc-btn-close-x:hover {
-  background: rgba(255,68,102,0.15);
-  color: var(--lc-accent2);
+  background: var(--lc-pink-dim);
+  color: var(--lc-pink);
 }
 
-/* ── Cuerpo de la ventana ────────────────────────────────── */
+/* ── Mensajes ────────────────────────────────────────────── */
 #lc-win-body {
   display: flex;
   flex: 1;
   overflow: hidden;
+  background: radial-gradient(circle at 90% 10%, rgba(255, 42, 141, 0.04), transparent 50%),
+              radial-gradient(circle at 10% 90%, rgba(0, 229, 255, 0.04), transparent 50%),
+              var(--lc-bg);
 }
 
-/* Área de mensajes */
-#lc-msgs-area, #lc-messages-area {
+#lc-msgs-area {
   flex: 1;
   overflow-y: auto;
-  padding: 12px 12px 6px;
+  padding: 14px 14px 8px;
   display: flex;
   flex-direction: column;
-  gap: 0;
   scroll-behavior: smooth;
 }
-#lc-msgs-area::-webkit-scrollbar, #lc-messages-area::-webkit-scrollbar { width: 4px; }
-#lc-msgs-area::-webkit-scrollbar-track, #lc-messages-area::-webkit-scrollbar-track { background: transparent; }
-#lc-msgs-area::-webkit-scrollbar-thumb, #lc-messages-area::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
+#lc-msgs-area::-webkit-scrollbar { width: 5px; }
+#lc-msgs-area::-webkit-scrollbar-track { background: transparent; }
+#lc-msgs-area::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 4px;
 }
 
-#lc-msgs-list, #lc-messages-list {
+#lc-msgs-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-height: 100%;
   justify-content: flex-end;
 }
 
-/* Mensaje de bienvenida / vacío */
+/* Bienvenida / Estado vacío */
 .lc-welcome-msg, .lc-empty-chat {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 30px 20px;
-  color: var(--lc-text3);
+  padding: 36px 20px;
+  color: var(--lc-text2);
   font-size: 13px;
   line-height: 1.6;
   gap: 8px;
@@ -298,17 +341,17 @@
 .lc-welcome-icon {
   font-size: 32px;
   margin-bottom: 4px;
+  filter: drop-shadow(0 0 12px var(--lc-pink-glow));
 }
-.lc-welcome-msg strong { color: var(--lc-accent); }
-.lc-welcome-sub { font-size: 11px; color: var(--lc-text3); }
+.lc-welcome-sub { font-size: 12px; color: var(--lc-text3); }
 
-/* ── Burbujas de mensajes ────────────────────────────────── */
+/* ── Burbujas de Mensaje ─────────────────────────────────── */
 .lc-msg {
   display: flex;
   align-items: flex-end;
-  gap: 7px;
+  gap: 8px;
   max-width: 88%;
-  animation: lc-msg-in 0.15s ease;
+  animation: lc-msg-in 0.16s ease;
   margin-bottom: 6px;
 }
 .lc-mine {
@@ -320,170 +363,77 @@
 }
 
 .lc-avatar-sm {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid rgba(255,255,255,0.08);
+  border: 1.5px solid var(--lc-cyan);
+  box-shadow: 0 0 6px var(--lc-cyan-glow);
   align-self: flex-end;
 }
 
 .lc-bubble-wrap {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   max-width: 100%;
 }
+
 .lc-sender {
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--lc-accent);
-  padding-left: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lc-cyan);
+  padding-left: 3px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 200px;
+  max-width: 210px;
+  text-shadow: 0 0 6px var(--lc-cyan-glow);
 }
-/* Nombre en mensajes propios — alineado a la derecha, color azul */
+
 .lc-sender-mine {
-  color: var(--lc-blue);
+  color: var(--lc-pink);
+  text-shadow: 0 0 6px var(--lc-pink-glow);
   padding-left: 0;
-  padding-right: 2px;
+  padding-right: 3px;
   text-align: right;
 }
+
 .lc-bubble {
   background: var(--lc-bg3);
   color: var(--lc-text1);
-  padding: 8px 12px;
+  padding: 9px 13px;
   border-radius: 14px;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.45;
   word-break: break-word;
   border: 1px solid var(--lc-border);
 }
+
 .lc-mine .lc-bubble {
-  background: rgba(0,255,136,0.12);
-  border-color: rgba(0,255,136,0.25);
-  color: var(--lc-text1);
+  background: linear-gradient(135deg, rgba(255, 42, 141, 0.18), rgba(255, 42, 141, 0.08));
+  border-color: rgba(255, 42, 141, 0.35);
+  box-shadow: 0 0 12px rgba(255, 42, 141, 0.1);
+  color: #fff;
   border-radius: 14px 14px 4px 14px;
 }
+
 .lc-other .lc-bubble {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.12), rgba(0, 229, 255, 0.04));
+  border-color: rgba(0, 229, 255, 0.25);
   border-radius: 14px 14px 14px 4px;
 }
+
 .lc-ts {
-  font-size: 9px;
+  font-size: 9.5px;
   color: var(--lc-text3);
   padding: 0 3px;
   align-self: flex-end;
 }
 .lc-mine .lc-ts { align-self: flex-end; text-align: right; }
 
-/* Indicador "está escribiendo..." */
-#lc-typing-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--lc-text3);
-  padding: 4px 2px;
-  height: 24px;
-}
-.lc-typing-dots {
-  display: flex;
-  gap: 3px;
-}
-.lc-typing-dots span {
-  width: 5px;
-  height: 5px;
-  background: var(--lc-accent);
-  border-radius: 50%;
-  animation: lc-bounce 1.2s ease-in-out infinite;
-}
-.lc-typing-dots span:nth-child(2) { animation-delay: 0.2s; }
-.lc-typing-dots span:nth-child(3) { animation-delay: 0.4s; }
-
-/* ── Panel de usuarios online ────────────────────────────── */
-#lc-users-panel {
-  width: 130px;
-  flex-shrink: 0;
-  background: var(--lc-bg2);
-  border-left: 1px solid var(--lc-border);
-  overflow-y: auto;
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-#lc-users-panel::-webkit-scrollbar { width: 3px; }
-#lc-users-panel::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.08);
-  border-radius: 3px;
-}
-
-.lc-panel-title {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--lc-text3);
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--lc-border);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-bottom: 4px;
-}
-
-.lc-users-empty {
-  font-size: 11px;
-  color: var(--lc-text3);
-  text-align: center;
-  padding: 10px 0;
-}
-
-.lc-user-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 4px;
-  border-radius: 8px;
-  transition: background var(--lc-t);
-}
-.lc-user-item:hover { background: rgba(255,255,255,0.04); }
-
-.lc-user-av-wrap {
-  position: relative;
-  flex-shrink: 0;
-}
-.lc-user-av-wrap img {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1px solid rgba(255,255,255,0.08);
-}
-.lc-online-dot {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 8px;
-  height: 8px;
-  background: var(--lc-accent);
-  border-radius: 50%;
-  border: 1.5px solid var(--lc-bg2);
-}
-.lc-user-label {
-  font-size: 11px;
-  color: var(--lc-text2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 500;
-  max-width: 80px;
-}
-
-/* ── Footer de la ventana ────────────────────────────────── */
+/* ── Footer / Input ──────────────────────────────────────── */
 #lc-win-footer {
   background: var(--lc-bg2);
   border-top: 1px solid var(--lc-border);
@@ -491,8 +441,7 @@
   flex-shrink: 0;
 }
 
-/* Input de mensaje */
-#lc-input-wrap, #lc-input-area {
+#lc-input-wrap {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -500,92 +449,210 @@
   border: 1px solid var(--lc-border);
   border-radius: 10px;
   padding: 4px 4px 4px 12px;
-  transition: border-color var(--lc-t), box-shadow var(--lc-t);
+  transition: all var(--lc-t);
 }
-#lc-input-wrap:focus-within, #lc-input-area:focus-within {
-  border-color: rgba(0,255,136,0.4);
-  box-shadow: 0 0 0 3px rgba(0,255,136,0.06);
+#lc-input-wrap:focus-within {
+  border-color: var(--lc-cyan);
+  box-shadow: 0 0 12px var(--lc-cyan-glow);
 }
 #lc-input {
   flex: 1;
   background: transparent;
   color: var(--lc-text1);
-  font-size: 13px;
+  font-size: 13.5px;
   padding: 6px 0;
-  caret-color: var(--lc-accent);
+  caret-color: var(--lc-pink);
 }
 #lc-input::placeholder { color: var(--lc-text3); }
 
 #lc-btn-send {
-  width: 32px;
-  height: 32px;
-  background: rgba(0,255,136,0.12);
-  border: 1px solid rgba(0,255,136,0.2);
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--lc-cyan), #00b4d8);
+  border: none;
   border-radius: 8px;
-  color: var(--lc-accent);
+  color: #0b0d13;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--lc-t), transform var(--lc-t);
+  transition: all var(--lc-t);
   flex-shrink: 0;
+  box-shadow: 0 0 10px var(--lc-cyan-glow);
 }
 #lc-btn-send:hover {
-  background: rgba(0,255,136,0.25);
-  transform: scale(1.05);
+  transform: scale(1.06);
+  box-shadow: 0 0 16px var(--lc-cyan);
 }
 #lc-btn-send:active { transform: scale(0.95); }
 
-/* Botón login */
-#lc-login-wrap, #lc-auth-area {
+/* Login button */
+#lc-login-wrap {
   display: flex;
   justify-content: center;
 }
-#lc-btn-login, #lc-btn-login-win {
+#lc-btn-login {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: linear-gradient(135deg, rgba(255, 42, 141, 0.15), rgba(0, 229, 255, 0.15));
+  border: 1px solid rgba(255, 42, 141, 0.4);
   border-radius: 8px;
-  color: var(--lc-text1);
+  color: #fff;
   font-size: 13px;
-  font-weight: 600;
-  padding: 9px 16px;
+  font-weight: 700;
+  padding: 10px 16px;
   width: 100%;
   justify-content: center;
-  transition: background var(--lc-t), border-color var(--lc-t), transform var(--lc-t);
-  letter-spacing: 0.2px;
+  transition: all var(--lc-t);
+  letter-spacing: 0.3px;
 }
-#lc-btn-login:hover, #lc-btn-login-win:hover {
-  background: rgba(255,255,255,0.08);
-  border-color: rgba(255,255,255,0.18);
+#lc-btn-login:hover {
+  border-color: var(--lc-cyan);
+  box-shadow: 0 0 16px var(--lc-cyan-glow);
   transform: translateY(-1px);
+}
+
+/* ── BARRA LATERAL DERECHA DE CONTACTOS (ESTILO FACEBOOK) ── */
+#lc-users-sidebar {
+  position: fixed;
+  bottom: var(--lc-bar-h);
+  right: 0;
+  width: var(--lc-sidebar-w);
+  height: calc(100vh - var(--lc-bar-h));
+  max-height: 560px;
+  background: var(--lc-bg);
+  border-left: 1px solid rgba(0, 229, 255, 0.2);
+  border-top: 1px solid rgba(0, 229, 255, 0.2);
+  border-top-left-radius: 12px;
+  box-shadow: -8px 0 30px rgba(0,0,0,0.6), 0 0 15px rgba(0, 229, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  z-index: 99994;
+  overflow: hidden;
+  font-family: var(--lc-font);
+  animation: lc-slide-left 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#lc-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--lc-bg2);
+  border-bottom: 1px solid var(--lc-border);
+  padding: 12px 14px;
+  flex-shrink: 0;
+}
+.lc-sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--lc-cyan);
+  letter-spacing: 0.8px;
+  text-shadow: 0 0 6px var(--lc-cyan-glow);
+}
+#lc-sidebar-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lc-text2);
+  transition: all var(--lc-t);
+}
+#lc-sidebar-close:hover {
+  background: var(--lc-pink-dim);
+  color: var(--lc-pink);
+}
+
+#lc-users-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#lc-users-list::-webkit-scrollbar { width: 4px; }
+#lc-users-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.lc-users-empty {
+  font-size: 12px;
+  color: var(--lc-text3);
+  text-align: center;
+  padding: 24px 0;
+}
+
+.lc-user-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  transition: all var(--lc-t);
+  cursor: pointer;
+}
+.lc-user-item:hover {
+  background: rgba(0, 229, 255, 0.08);
+  transform: translateX(3px);
+}
+
+.lc-user-av-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.lc-user-av-wrap img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--lc-cyan);
+  box-shadow: 0 0 6px var(--lc-cyan-glow);
+}
+.lc-online-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  background: #00ff88;
+  border-radius: 50%;
+  border: 2px solid var(--lc-bg);
+  box-shadow: 0 0 6px #00ff88;
+}
+.lc-user-label {
+  font-size: 12.5px;
+  color: var(--lc-text1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  max-width: 170px;
 }
 
 /* ── ANIMACIONES ─────────────────────────────────────────── */
 @keyframes lc-pulse {
-  0%   { opacity: 0.8; transform: scale(1); }
+  0%   { opacity: 0.9; transform: scale(1); }
   100% { opacity: 0; transform: scale(2.4); }
 }
 
-@keyframes lc-bounce {
-  0%, 80%, 100% { transform: translateY(0); }
-  40%           { transform: translateY(-5px); }
+@keyframes lc-slide-up {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes lc-slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+@keyframes lc-slide-left {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes lc-pop {
-  from { transform: scale(0.5); opacity: 0; }
+  from { transform: scale(0.4); opacity: 0; }
   to   { transform: scale(1);   opacity: 1; }
 }
 
@@ -595,27 +662,16 @@
 }
 
 /* ── Responsive Mobile ───────────────────────────────────── */
-@media (max-width: 480px) {
+@media (max-width: 768px) {
   #lc-window {
-    left: 8px;
     right: 8px;
+    left: 8px;
     width: auto;
     bottom: calc(var(--lc-bar-h) + 8px);
-    height: 430px;
-    --lc-win-w: auto;
+    height: 440px;
   }
-  #lc-bar-name { display: none; }
-  #lc-users-panel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 10;
-    width: 160px;
-    box-shadow: -4px 0 20px rgba(0,0,0,0.4);
+  #lc-users-sidebar {
+    width: 240px;
   }
-}
-
-@media (max-width: 360px) {
-  #lc-online-pill { display: none; }
+  .lc-hide-mobile { display: none; }
 }
