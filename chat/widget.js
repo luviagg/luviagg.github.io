@@ -134,11 +134,29 @@
         <div id="lc-win-footer">
           <!-- Input (visible cuando está logueado) -->
           <div id="lc-input-wrap" class="lc-hidden">
+            <!-- Botón Carita Emojis WhatsApp (lado izquierdo) -->
+            <button id="lc-btn-emoji" type="button" title="Emojis estilo WhatsApp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
             <input id="lc-input" type="text" placeholder="Escribí un mensaje..." maxlength="400" autocomplete="off">
             <button id="lc-btn-send" title="Enviar mensaje">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
           </div>
+
+          <!-- Selector de Emojis estilo WhatsApp Flotante -->
+          <div id="lc-emoji-picker" class="lc-hidden">
+            <div id="lc-emoji-tabs">
+              <button type="button" class="lc-emoji-tab active" data-cat="caras">😀</button>
+              <button type="button" class="lc-emoji-tab" data-cat="gestos">👍</button>
+              <button type="button" class="lc-emoji-tab" data-cat="corazones">❤️</button>
+              <button type="button" class="lc-emoji-tab" data-cat="gaming">🎮</button>
+              <button type="button" class="lc-emoji-tab" data-cat="fuego">🔥</button>
+              <button type="button" class="lc-emoji-tab" data-cat="objetos">🎉</button>
+            </div>
+            <div id="lc-emoji-grid"></div>
+          </div>
+
           <!-- Login (visible cuando NO está logueado) -->
           <div id="lc-login-wrap">
             <button id="lc-btn-login">
@@ -556,6 +574,66 @@
     windowOpen = false;
   }
 
+  /* ── Emojis estilo WhatsApp ────────────────────────────────── */
+  const EMOJI_CATEGORIES = {
+    caras: [
+      '😀','😃','😄','😁','😆','😅','🤣','😂','🙂','🙃','😉','😊','😇','🥰','😍','🤩','😘','😗',
+      '😚','😋','😛','😜','🤪','😝','🤑','🤗','🤭','🤫','🤔','🤐','🤨','😐','😑','😶','😏','😒',
+      '🙄','😬','🤥','😌','😔','😪','🤤','😴','😷','🤒','🤕','🤢','🤮','🤧','🥵','🥶','🥴','😵',
+      '🤯','🤠','🥳','😎','🤓','🧐','😕','😟','🙁','😮','😯','😲','😳','🥺','😦','😧','😨','😰',
+      '😥','😢','😭','😱','😖','😣','😞','😓','😩','😫','🥱','😤','😡','😠','🤬','😈','👿','💀'
+    ],
+    gestos: [
+      '👍','👎','👊','✊','🤛','🤜','🤞','✌️','🤟','🤘','👌','🤏','👈','👉','👆','👇','☝️','✋',
+      '🤚','🖐️','🖖','👋','🤙','💪','🦾','🖕','✍️','🙏','🤝','👏','🙌','👐','🤲','💅','🤳','💃'
+    ],
+    corazones: [
+      '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝',
+      '💟','💌','💋','💯','💢','💥','💫','✨','💬','👁️‍🗨️','🗨️','💭','💤'
+    ],
+    gaming: [
+      '🎮','🕹️','👾','🤖','🎯','🎲','🔫','🗡️','⚔️','🛡️','🏆','🥇','🥈','🥉','🏅','🎖️',
+      '👑','🎧','🎤','🎙️','💻','🖥️','📱','🔋','⚡','🚀','🛸','🌟','🔥','💣'
+    ],
+    fuego: [
+      '🔥','💥','⚡','✨','⭐','🌟','🌠','☀️','🌈','🌪️','🌊','🧊','❄️','💎','👑','🔮',
+      '🧿','🎈','🎉','🎊','🧨','🎆','🎇','🍻','🍺','🥂','🍾','🍷','🍸','🍹'
+    ],
+    objetos: [
+      '🎉','🎁','🔔','📢','📣','🎵','🎶','🎸','🎹','🍿','🍕','🍔','🍟','🌭','🌮','🍣',
+      '🍦','🍩','🍪','🍫','🍬','🍭','☕','🧉','🕶️','👟','👑','🧢','🎒','💼'
+    ]
+  };
+
+  function renderEmojis(category = 'caras') {
+    const grid = document.getElementById('lc-emoji-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const list = EMOJI_CATEGORIES[category] || EMOJI_CATEGORIES.caras;
+    list.forEach(emoji => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lc-emoji-item';
+      btn.textContent = emoji;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        insertEmoji(emoji);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function insertEmoji(emoji) {
+    const input = document.getElementById('lc-input');
+    if (!input) return;
+    const start = input.selectionStart || input.value.length;
+    const end   = input.selectionEnd || input.value.length;
+    const val   = input.value;
+    input.value = val.substring(0, start) + emoji + val.substring(end);
+    input.selectionStart = input.selectionEnd = start + emoji.length;
+    input.focus();
+  }
+
   /* ── Eventos ────────────────────────────────────────────────── */
   function initEvents() {
     document.getElementById('lc-bar-toggle')?.addEventListener('click', () => {
@@ -572,6 +650,35 @@
     });
     document.getElementById('lc-sidebar-close')?.addEventListener('click', () => {
       sidebar?.classList.add('lc-hidden');
+    });
+
+    // Toggle panel de Emojis WhatsApp
+    const emojiBtn    = document.getElementById('lc-btn-emoji');
+    const emojiPicker = document.getElementById('lc-emoji-picker');
+    emojiBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = emojiPicker?.classList.toggle('lc-hidden');
+      if (!isHidden) {
+        renderEmojis('caras');
+      }
+    });
+
+    // Pestañas de categorías de emojis
+    document.querySelectorAll('.lc-emoji-tab').forEach(tab => {
+      tab.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll('.lc-emoji-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        renderEmojis(tab.dataset.cat);
+      });
+    });
+
+    // Cerrar emoji picker al hacer clic afuera
+    document.addEventListener('click', (e) => {
+      if (emojiPicker && !emojiPicker.contains(e.target) && e.target !== emojiBtn && !emojiBtn?.contains(e.target)) {
+        emojiPicker.classList.add('lc-hidden');
+      }
     });
 
     document.getElementById('lc-btn-login')?.addEventListener('click', doLogin);
