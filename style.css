@@ -3526,12 +3526,49 @@ body.theme-matrix-code {
   transform: translateX(-50%) scale(1.06);
 }
 
+.online-status .online-icon {
+  font-size: 0.72rem;
+  color: var(--blue);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.online-status:hover .online-icon {
+  color: #ff2a8d;
+  transform: scale(1.15);
+}
+
 .pulse-dot {
-  width: 7px;
-  height: 7px;
-  background-color: var(--blue);
+  width: 8px;
+  height: 8px;
+  background-color: #00ff88;
   border-radius: 50%;
-  box-shadow: 0 0 8px var(--blue);
+  box-shadow: 0 0 10px #00ff88;
+  display: inline-block;
+  position: relative;
+  flex-shrink: 0;
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid #00ff88;
+  opacity: 0;
+  animation: hero-pulse-wave 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@keyframes hero-pulse-wave {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  60% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
 }
 
 .profile-meta .hero-title {
