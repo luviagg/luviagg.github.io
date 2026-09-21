@@ -82,11 +82,11 @@
       <!-- Barra inferior -->
       <div id="lc-bar">
         <div id="lc-bar-left">
-          <button id="lc-bar-toggle" class="lc-bar-btn" title="Abrir Chat Global">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-            <span>Chat Global</span>
-            <div id="lc-badge" class="lc-hidden">0</div>
-          </button>
+          <!-- Espacio reservado para branding o status -->
+          <div class="lc-bar-brand">
+            <span class="lc-pulse-dot"></span>
+            <span>LUVIA CHAT</span>
+          </div>
         </div>
         <div id="lc-bar-right">
           <div id="lc-user-area"></div>
@@ -94,6 +94,7 @@
             <span class="lc-pulse-dot"></span>
             <span id="lc-online-num">0</span>
             <span class="lc-hide-mobile">Conectados</span>
+            <div id="lc-badge" class="lc-hidden">0</div>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
           </button>
         </div>
@@ -178,6 +179,27 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" width="13" height="13"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
+
+        <!-- Botón Chat Global DENTRO de la lista de conectados -->
+        <div class="lc-sidebar-global-chat-wrap">
+          <button id="lc-bar-toggle" class="lc-sidebar-chat-btn" title="Abrir sala de Chat Global">
+            <div class="lc-sidebar-chat-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            </div>
+            <div class="lc-sidebar-chat-info">
+              <div class="lc-sidebar-chat-name">
+                <span class="lc-title-pink">Chat</span> <span class="lc-title-blue">Global</span>
+              </div>
+              <div class="lc-sidebar-chat-sub">Sala comunitaria general</div>
+            </div>
+            <div id="lc-badge-chat" class="lc-hidden">0</div>
+          </button>
+        </div>
+
+        <div class="lc-sidebar-divider">
+          <span>USUARIOS ACTIVOS</span>
+        </div>
+
         <div id="lc-users-list">
           <div class="lc-users-empty">Cargando conectados...</div>
         </div>
@@ -291,8 +313,10 @@
         if (!windowOpen && prevCount >= 0 && n > prevCount) {
           const diff = n - prevCount;
           unreadCount += diff;
-          const badge = document.getElementById('lc-badge');
-          if (badge) { badge.textContent = unreadCount; badge.classList.remove('lc-hidden'); }
+          const badge     = document.getElementById('lc-badge');
+          const badgeChat = document.getElementById('lc-badge-chat');
+          if (badge)     { badge.textContent = unreadCount; badge.classList.remove('lc-hidden'); }
+          if (badgeChat) { badgeChat.textContent = unreadCount; badgeChat.classList.remove('lc-hidden'); }
           startBlink();
         }
         prevCount = n;
@@ -552,8 +576,10 @@
     windowOpen = true;
 
     unreadCount = 0;
-    const badge = document.getElementById('lc-badge');
-    if (badge) { badge.textContent = '0'; badge.classList.add('lc-hidden'); }
+    const badge     = document.getElementById('lc-badge');
+    const badgeChat = document.getElementById('lc-badge-chat');
+    if (badge)     { badge.textContent = '0'; badge.classList.add('lc-hidden'); }
+    if (badgeChat) { badgeChat.textContent = '0'; badgeChat.classList.add('lc-hidden'); }
     stopBlink();
 
     currentUser = (auth && auth.currentUser) ? auth.currentUser : currentUser;

@@ -100,32 +100,16 @@
   gap: 10px;
 }
 
-/* Botón toggle Chat Global */
-#lc-bar-toggle {
-  position: relative;
+/* Branding o indicador en barra inferior */
+.lc-bar-brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: linear-gradient(135deg, var(--lc-pink-dim), var(--lc-cyan-dim));
-  border: 1px solid rgba(255, 42, 141, 0.4);
-  border-radius: 9px;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 7px 14px;
-  transition: all var(--lc-t);
-  letter-spacing: 0.4px;
-  box-shadow: 0 0 12px rgba(255, 42, 141, 0.15);
-}
-#lc-bar-toggle:hover {
-  border-color: var(--lc-cyan);
-  box-shadow: 0 0 16px var(--lc-cyan-glow);
-  transform: translateY(-1px);
-}
-#lc-bar-toggle svg {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
   color: var(--lc-cyan);
-  width: 16px;
-  height: 16px;
+  text-shadow: 0 0 8px var(--lc-cyan-glow);
 }
 
 /* Botón toggle Contactos en barra */
@@ -660,10 +644,90 @@
   color: var(--lc-pink);
 }
 
+/* Botón de Chat Global adentro de la lista de conectados */
+.lc-sidebar-global-chat-wrap {
+  padding: 10px 10px 6px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid var(--lc-border);
+}
+
+.lc-sidebar-chat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, rgba(255, 42, 141, 0.16), rgba(0, 229, 255, 0.16));
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  border-radius: 10px;
+  padding: 8px 10px;
+  transition: all var(--lc-t);
+  text-align: left;
+  box-shadow: 0 0 14px rgba(255, 42, 141, 0.1);
+  position: relative;
+}
+.lc-sidebar-chat-btn:hover {
+  border-color: var(--lc-pink);
+  box-shadow: 0 0 18px var(--lc-pink-glow), 0 0 12px var(--lc-cyan-glow);
+  transform: translateY(-1px);
+}
+
+.lc-sidebar-chat-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--lc-pink), var(--lc-cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #0b0d13;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px var(--lc-cyan-glow);
+}
+
+.lc-sidebar-chat-info {
+  flex: 1;
+  overflow: hidden;
+}
+.lc-sidebar-chat-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+.lc-sidebar-chat-sub {
+  font-size: 10.5px;
+  color: var(--lc-text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#lc-badge-chat {
+  background: var(--lc-pink);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  box-shadow: 0 0 8px var(--lc-pink-glow);
+}
+
+.lc-sidebar-divider {
+  padding: 10px 12px 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--lc-text3);
+}
+
 #lc-users-list {
   flex: 1;
   overflow-y: auto;
-  padding: 10px 8px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
