@@ -1,0 +1,101 @@
+/* =========================================================
+   CHAT — integración del chat global con la barra del perfil
+   El widget (chat/widget.js) inyecta su propia barra fija; acá
+   la ocultamos y su área de usuario pasa a la barra del perfil.
+   Ver js/perfil/modules/chat.js.
+   ========================================================= */
+
+/* La barra gris del chat deja de mostrarse: el acceso es el botón del perfil */
+html.has-chat #lc-bar { display: none !important; }
+
+/* Área de usuario (nombre + ajustes) reubicada en .appbar__actions */
+#lc-user-area {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  /* Variables que el widget espera heredar de #lc-root */
+  --lc-text1: #f5f7fa;
+  --lc-text2: #9ba7b9;
+  --lc-text3: #59667a;
+  --lc-border: rgba(255, 255, 255, 0.09);
+  --lc-pink: #ff2a8d;
+  --lc-cyan: #00e5ff;
+  --lc-t: 180ms;
+  --lc-font: var(--font);
+}
+
+#lc-user-area .lc-bar-name {
+  max-width: 96px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+#lc-user-area .lc-settings-btn,
+#lc-user-area .lc-logout-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--muted);
+  opacity: 1;
+}
+#lc-user-area .lc-settings-btn:hover { color: var(--accent); }
+#lc-user-area .lc-logout-btn:hover { color: #ff2a8d; }
+
+/* Botón Upload a GitHub (solo admin Luvia) */
+.icon-btn--upload[hidden] { display: none !important; }
+.icon-btn--upload {
+  color: #00e5ff;
+  border-color: rgba(0, 229, 255, 0.32);
+}
+.icon-btn--upload:hover {
+  color: #fff;
+  border-color: #00e5ff;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+}
+.icon-btn--upload.is-uploading {
+  opacity: 0.7;
+  pointer-events: none;
+  animation: lc-upload-pulse 1s ease-in-out infinite;
+}
+@keyframes lc-upload-pulse {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* Badge de mensajes sin leer en el botón de chat de la barra del perfil */
+#chat-btn { position: relative; }
+#chat-btn.is-typing {
+  color: #00e5ff;
+  border-color: rgba(0, 229, 255, 0.55);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.4);
+}
+.lc-profile-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ff2a8d;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 8px rgba(255, 42, 141, 0.6);
+  pointer-events: none;
+}
+
+/* En pantallas chicas dejamos sólo el engranaje, sin el nombre */
+@media (max-width: 430px) {
+  #lc-user-area .lc-bar-name { display: none; }
+}
+
+/* La ventana flotante abre debajo de la barra del perfil (no la tapa) */
+@media (max-width: 768px) {
+  html.has-chat #lc-window { top: calc(56px + var(--safe-top) + 10px); }
+}

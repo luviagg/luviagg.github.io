@@ -1,0 +1,67 @@
+/* =========================================================
+   TOKENS — variables de diseño (colores, radios, tiempos)
+   ========================================================= */
+
+@property --ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Base */
+  --bg:        #07090f;
+  --bg-soft:   #0d1117;
+  --text:      #eef2f8;
+  --muted:     #9aa6b8;
+  --line:      rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --card:      rgba(255, 255, 255, 0.045);
+  --card-hover: rgba(255, 255, 255, 0.075);
+
+  /* Acento (se sobreescribe por data-accent) */
+  --accent:      #ff007f;
+  --accent-2:    #00f3ff;
+  --accent-rgb:  255 0 127;
+  --accent2-rgb: 0 243 255;
+
+  /* Tipografía */
+  --font: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Formas */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+
+  /* Sombras */
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  --shadow-accent: 0 0 26px rgb(var(--accent-rgb) / 0.35);
+
+  /* Movimiento */
+  --dur: 220ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Accesibilidad táctil y notch */
+  --tap: 44px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-x: env(safe-area-inset-left, 0px);
+}
+
+/* --- Acentos --- */
+:root[data-accent="pink"] {
+  --accent: #ff007f;      --accent-rgb: 255 0 127;
+  --accent-2: #00f3ff;    --accent2-rgb: 0 243 255;
+}
+:root[data-accent="cyan"] {
+  --accent: #00f3ff;      --accent-rgb: 0 243 255;
+  --accent-2: #a78bfa;    --accent2-rgb: 167 139 250;
+}
+:root[data-accent="lime"] {
+  --accent: #00ff88;      --accent-rgb: 0 255 136;
+  --accent-2: #60a5fa;    --accent2-rgb: 96 165 250;
+}

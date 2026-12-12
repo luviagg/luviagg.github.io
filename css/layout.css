@@ -1,0 +1,157 @@
+/* =========================================================
+   LAYOUT — barra, contenedor, secciones y rejillas
+   ========================================================= */
+
+/* --- Fondo animado --- */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora span {
+  position: absolute;
+  width: 62vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.22;
+  background: radial-gradient(circle, var(--accent), transparent 68%);
+  animation: drift 22s var(--ease) infinite alternate;
+}
+.aurora span:first-child { top: -22vmax; left: -18vmax; }
+.aurora span:last-child {
+  bottom: -28vmax;
+  right: -20vmax;
+  background: radial-gradient(circle, var(--accent-2), transparent 68%);
+  animation-delay: -10s;
+}
+
+@keyframes drift {
+  to { transform: translate3d(8%, 6%, 0) scale(1.16); }
+}
+
+/* --- Barra superior --- */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: calc(6px + var(--safe-top)) calc(14px + var(--safe-x)) 6px;
+  background: rgb(7 9 15 / 0.74);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.brand__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgb(var(--accent-rgb) / 0.9);
+}
+.brand__accent {
+  background: linear-gradient(92deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.appbar__actions { display: flex; gap: 4px; }
+
+/* --- Contenedor --- */
+.shell {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 18px calc(16px + var(--safe-x)) 40px;
+}
+
+/* --- Secciones --- */
+.section {
+  margin-top: 30px;
+  scroll-margin-top: calc(104px + var(--safe-top));
+}
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-inline: 2px;
+}
+
+.section__title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.section__title::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgb(var(--accent-rgb) / 0.8);
+}
+
+.section__count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+/* --- Rejillas --- */
+.links,
+.apps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .links,
+  .apps { grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+
+/* --- Pie --- */
+.foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 40px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+.foot__link {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom: 1px solid rgb(var(--accent-rgb) / 0.35);
+  padding-bottom: 1px;
+  transition: border-color var(--dur) var(--ease);
+}
+.foot__link:hover { border-color: var(--accent); }

@@ -101,6 +101,14 @@ export const projects = [
     desc: "Generá GIFs animados desde imágenes o videos, sin instalar nada.",
     href: "tools/gif-generator/",
     icon: "film"
+  },
+  {
+    name: "Fábrica de Imprimibles",
+    desc: "Generá libros para colorear y láminas A4 con IA en lote, PDF y portada.",
+    href: "http://127.0.0.1:8000",
+    icon: "printer",
+    chip: "LOCAL",
+    external: true
   }
 ];
 

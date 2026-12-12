@@ -1,0 +1,199 @@
+# Notas del proyecto — CS 1.6 CFG Builder
+
+> Cuaderno de bitácora. Se actualiza al terminar cada tarea, para que cualquier
+> sesión futura retome el trabajo sin perder contexto.
+
+## Qué es este proyecto
+
+Web para la comunidad de Counter-Strike 1.6 con:
+- Portada (`index.html`) y panel de administración (`admin.html`).
+- Generador de CFG (`app/cscfgbuilder/`), que el admin actualiza desde su panel.
+- Chat global (Firebase/Firestore) en `chat/`.
+- Herramientas: generador de GIFs y recortador de audio.
+
+## Cómo levantarlo
+
+- Desarrollo: `start_server.bat` o `node server.js`
+- URL local: http://localhost:3333
+- Build: no hay (sitio estático servido por Node).
+
+## Estado actual
+
+- Repositorio git con historial. Últimos commits: mejoras del hero
+  (botón "EN LÍNEA" animado, usuarios en línea) y del chat global (botón en la
+  barra lateral, selector de emojis estilo WhatsApp).
+- **Portada principal**: perfil LuvIA 2 (mobile-first) en `index.html`.
+  - CSS en `css/`, lógica en `js/perfil/`, datos en `js/perfil/config.js`.
+  - Documentación en `PERFIL.md`.
+- **Portada anterior**: `clasica.html` (con chat global y acceso al perfil nuevo).
+- **Cambios sin confirmar (working tree)** al iniciar esta sesión:
+  - `index.html` (ahora `clasica.html`), `style.css`, `chat/widget.css`, `chat/widget.js`
+  → Posible trabajo en curso hecho en Antigravity. Revisar antes de commitear.
+
+## Decisiones tomadas
+
+- (6 dic 2026) Se añaden `AGENTS.md` y `NOTAS.md` para conservar contexto entre sesiones.
+- (6 dic 2026) La sesión de trabajo se fija en `E:\Web\WEB MINI\CS`.
+- (6 dic 2026) Panel admin: la fuente de verdad es el propio
+  `app/cscfgbuilder/index.html`; se lee al abrir y solo se reescriben el bloque
+  dinámico del sidebar, el client de AdSense y el modal anti-adblock.
+
+## Pendientes
+
+- [ ] Revisar/diferenciar los cambios sin confirmar y decidir si se commitean.
+- [ ] Detallar los ajustes pendientes de la web (los que no se podían editar en Antigravity).
+- [ ] Revisar el diseño de `luvia2` en un celular real y definir si reemplaza o convive con la portada.
+
+## Historial de cambios
+
+- (6 dic 2026) — Creación de `AGENTS.md` y `NOTAS.md`; exploración inicial del proyecto.
+- (6 dic 2026) — Creación de `luvia2/`: variante modular y mobile-first del perfil.
+  CSS dividido en 4 archivos, JS en módulos ES, datos en `js/config.js`, iconos SVG
+  inline (sin FontAwesome). Probada en local con viewport de 390×780: 6 redes,
+  4 proyectos, sin errores de consola y sin desbordamiento horizontal.
+  Lighthouse: accesibilidad, buenas prácticas y SEO en 100. Se blindó la animación
+  de aparición (clase `.js` + rootMargin) para que el contenido nunca quede oculto.
+- (6 dic 2026) — El perfil nuevo pasa a ser la **portada principal** (`index.html`).
+  La portada anterior se conserva como `clasica.html` (con chat y botón "Perfil nuevo").
+  `luvia2/` se disolvió: CSS en `css/` y lógica en `js/perfil/`; rutas de imagen,
+  apps y herramientas ajustadas a la raíz. Verificado en local sin errores.
+- (6 dic 2026) — **Chat global integrado** en la portada: botón de burbuja en la
+  barra que abre la ventana del chat. Se oculta la barra propia del widget y su
+  área de usuario se reubica en la barra del perfil (`css/chat.css` +
+  `js/perfil/modules/chat.js`). El widget de `chat/` no se modificó y sigue
+  funcionando igual en `clasica.html`. Verificado: abre/cierra, el botón queda
+  marcado mientras el chat está abierto (`.is-active` + `aria-expanded`), sin
+  errores de consola, sin desbordes y Lighthouse 100 en accesibilidad, buenas
+  prácticas y SEO. Pendiente: probar el estado logueado con Google en un celular real.
+- (6 dic 2026) — **Panel admin mejorado** (`admin.html` + `server.js`):
+  - `GET /api/get-config`: lee el estado real (secciones, AdSense, anti-adblock)
+    desde `app/cscfgbuilder/index.html`; el panel ya no parte de valores por defecto.
+  - Validación y escape de títulos, iconos, etiquetas y URLs (solo `http(s)://` o `#`).
+  - Reordenar secciones y enlaces (↑↓), vista previa del sidebar, aviso de
+    "cambios sin guardar" y confirmación antes de salir de la página.
+  - Al guardar se crea `index.html.bak` antes de reescribir.
+  - Publicación a GitHub con commit **selectivo** (solo `app/cscfgbuilder/index.html`),
+    mensaje de commit editable, sin `git add .` y aviso si no hay cambios.
+  - Servidor endurecido: contención de rutas (anti path traversal 403), límite de
+    body 1 MB, respuestas `no-store`/`nosniff`, bloqueo de `server.js`, `.git`,
+    `node_modules` y `.bak`.
+  - `style.css`: agregados `.neon-green-text` y `.neon-yellow-text` (el select ya
+    los ofrecía pero no existían).
+  - Verificado en instancia temporal (puerto 3987): get-config 2 secciones (5+1
+    enlaces), guardado roundtrip OK y restaurado, traversal 403, `server.js` 404,
+    guardado inválido 400, JS del panel sin errores de sintaxis.
+  - Para evitar dudas por caché: el HTML se sirve con `Cache-Control: no-store`
+    y el panel muestra una marca visible `v2 · 06/12`.
+- (7 dic 2026) — **Panel admin en acordeones** (`v3 · 07/12`): cada bloque del panel
+  (secciones, AdSense, anti-adblock, vista previa) ahora es un `<details>` plegable;
+  el estado abierto/cerrado se recuerda en `localStorage`. Cada sección del sidebar
+  también se pliega y muestra su título y cantidad de enlaces en la cabecera; al
+  crear una sección nueva se abre y enfoca el campo de título. El título de la
+  cabecera se actualiza mientras se escribe, sin re-renderizar (no se pierde el foco).
+- (7 dic 2026) - **El admin pasa a editar todo el sitio** (`v4 · 07/12`). Etapa 1:
+  - Nuevo panel **Portada (perfil LuvIA 2)**: nombre, marca, rol, estado, avatar,
+    bio, "sobre mí", insignias, datos rápidos, botones CTA y listas de redes y
+    proyectos (alta, baja, orden, ícono y color).
+  - Nuevo panel **SEO de la portada**: título, descripción, canónica e imagen social.
+  - Nuevo panel **Textos del CFG Builder**: título, descripción y subtítulo del logo.
+  - `GET /api/get-site`: lee `js/perfil/config.js` en un sandbox `vm` sin acceso a
+    Node (1000 ms de timeout) y extrae el SEO de `index.html` y los textos del builder.
+  - `POST /api/save-all`: valida todo, reescribe `js/perfil/config.js` desde plantilla,
+    aplica el SEO en `index.html` y los textos en `app/cscfgbuilder/index.html`;
+    deja `.bak` de los tres archivos antes de escribir.
+  - Validaciones: nombre obligatorio, máximo de 6 CTA / 10 datos / 12 redes / 20
+    proyectos, íconos de una lista cerrada, color hex y `rgb` derivado, URLs solo
+    `http(s)://`, `#ancla` o rutas relativas.
+  - Publicación a GitHub ahora con allowlist de tres archivos (`index.html`,
+    `js/perfil/config.js`, `app/cscfgbuilder/index.html`), nunca `git add .`.
+  - La marca de la portada (`js/perfil/main.js`) se arma desde `profile.first` y
+    `profile.last`, así el cambio de nombre se ve también en la cabecera.
+  - Verificado en instancia temporal (3988): get-site OK, guardado roundtrip sin
+    pérdida (perfil, redes, proyectos y acentos idénticos), rechazo 400 con
+    `javascript:` y canónica `ftp://` sin tocar el disco, backups creados, portada
+    renderizada con el rol editado y builder con textos aplicados. Datos de prueba
+    restaurados después.
+  - Ojo al publicar: `index.html`, `css/` y `js/perfil/` todavía no están
+    trackeados en git; el primer commit selectivo los va a agregar.
+- (7 dic 2026) - **Etapa 2 del editor: portada clásica y herramientas** (`v5 · 07/12`):
+  - `clasica.html` dejó de tener contenido duplicado: ahora el nombre, rol, bio,
+    insignias, redes y proyectos se generan desde los mismos datos de la sección
+    **Portada**. Se marcaron las zonas con comentarios `CLASICA_SOCIALS_*` y
+    `CLASICA_APPS_*`; el servidor las regenera con los íconos de FontAwesome.
+  - Nuevo panel **Portada clásica**: etiqueta superior y SEO propio (`<title>`,
+    descripción, canónica, Open Graph y Twitter Card), para no competir con el
+    SEO de `index.html`.
+  - Nuevo panel **Herramientas**: título de pestaña, descripción SEO (se inserta
+    el `<meta name="description">` si falta) y encabezado/subtítulo visibles de
+    Audio Trimmer y GIF Maker.
+  - `PUBLISH_PATHS` pasó a seis archivos: `index.html`, `clasica.html`,
+    `js/perfil/config.js`, `app/cscfgbuilder/index.html` y las dos herramientas.
+  - Verificado en instancia temporal (3988): get-site con clásica y herramientas,
+    guardado roundtrip, **idempotencia** en los seis archivos (segundo guardado
+    idéntico byte a byte), 6 tarjetas de redes + 4 apps generadas en `clasica.html`,
+    panel con 9 secciones y sin errores de consola. Datos de prueba restaurados.
+  - Pendiente: el sub-app de Grafiti (build SvelteKit) no se edita desde el panel.
+- (7 dic 2026) - **Nuevo `NOTA-ANTIGRAVITY.md`**: plan maestro completo para el
+  siguiente agente. Incluye reglas de trabajo, mapa de archivos, contrato de las
+  APIs, deuda técnica priorizada y 9 fases (seguridad, fuente única de datos, SEO,
+  rendimiento, accesibilidad, calidad, PWA, despliegue) con criterios de
+  aceptación, protocolo de verificación y Definition of Done. También se agregó
+  el puntero en `AGENTS.md`.
+- (9 dic 2026) - **Luvia Chat v5: registro obligatorio + mensajes privados (DMs)**:
+  - `chat/widget.js`: pantalla obligatoria de acceso (`#lc-auth-gate`) solo con
+    **Iniciar sesión con Google** (a pedido del dueño). Sin sesión activa no se
+    inician suscripciones a Firestore.
+  - Navegación por pestañas dentro del chat: **Global**, **Privados** (bandeja de
+    hilos 1 a 1 con contador de no leídos) y **Usuarios** (directorio con buscador
+    para iniciar privados incluso con usuarios offline). Clic en cualquier usuario
+    (en conectados, directorio o chat global) abre el chat privado.
+  - Botón de **Cerrar sesión** en la barra y en el modal de perfil, bloqueo/desbloqueo
+    de usuarios (`users/{uid}.blockedUids`), cooldown anti-spam (1.2s) y corrección
+    del comando `/clear` para cumplir las reglas de Firestore.
+  - `chat/firestore.rules`: lectura y escritura restringidas a usuarios autenticados
+    (`isSignedIn()`), colección `users/{uid}` y colección `dm-threads/{threadId}`
+    aislada estrictamente a sus dos participantes.
+  - `chat/widget.css` y `css/chat.css`: estilos neón para el auth gate, pestañas,
+    bandeja de privados, directorio, bloqueo, logout y badge de no leídos en `#chat-btn`.
+  - Verificado en servidor temporal (`PORT=3988`) con `node --check` y navegador
+    (portada nueva desktop + móvil 390px y `clasica.html`): 0 errores de consola,
+    auth gate bloqueando mensajes, validación en español y sidebar integrado.
+  - **Acción manual requerida en Firebase Console:**
+    - Copiar y publicar las nuevas reglas de `chat/firestore.rules` en *Firestore Database → Reglas*.
+- (9 dic 2026) - **Botón Upload a GitHub solo para admin (Luvia)**:
+  - `index.html`: agregado `#upload-github-btn` (oculto por defecto con `hidden`)
+    justo a la izquierda de `#chat-btn`.
+  - `chat/widget.js`: emite el evento `luvia:auth` y `window.__luviaAuth` indicando
+    si el usuario autenticado es admin (`myluvia.gg@gmail.com`).
+  - `js/perfil/modules/chat.js` + `css/chat.css`: muestra `#upload-github-btn` solo
+    cuando Luvia está logueada; al hacer clic pide mensaje de commit y llama a
+    `POST /api/publish-github` con `scope: "full"`.
+  - `server.js`: soporte para `scope: "full"` con allowlist explícita del sitio
+    (`FULL_PUBLISH_PATHS`), excluyendo `.bak`, `node_modules/` y `app/grafiti/`.
+  - Nota: reiniciar el servidor local (`node server.js` en 3333) para tomar el
+    cambio de `server.js`.
+- (9 dic 2026) - **Notificación e indicador "escribiendo..." en tiempo real**:
+  - `chat/widget.js`: escribe `typingIn`/`typingAt` en `online-users/{uid}`
+    (throttled cada 2.5 s, auto-limpieza a los 3.5 s, al enviar o al salir) sin
+    requerir nuevas colecciones ni cambios en `firestore.rules`.
+  - Muestra indicador animado dentro del chat (`#lc-typing-bar`, Global y DMs) y
+    una pill flotante neón (`#lc-typing-pill`) + pulso en `#chat-btn` cuando
+    alguien escribe mientras el chat está cerrado; al tocarla abre esa conversación.
+- (9 dic 2026) - **Acceso directo a Fábrica de Imprimibles (LuvIA)** en portada:
+  - `js/perfil/config.js`, `js/perfil/modules/icons.js`, `js/perfil/modules/projects.js`:
+    agregada la tarjeta **Fábrica de Imprimibles** (icono `printer`, chip `LOCAL`,
+    abre en nueva pestaña `http://127.0.0.1:8000`). El proyecto hermano se renombró
+    a `e:\Web\WEB MINI\luvia-imprimibles` con branding **LUVIA GG · Imprimibles**.
+- (12 dic 2026) - **Reparación de GitHub Pages + botón de publicación automático**:
+  - Causa de la caída en `luviagg.github.io`: el commit `6a0a911` subió `index.html`
+    nuevo sin trackear `css/` ni `js/perfil/main.js` / `js/perfil/modules/`.
+  - `js/perfil/modules/chat.js` y `admin.html`: se quitó el `prompt()` al publicar
+    para que el botón suba automáticamente en 1 clic con mensaje con fecha/hora y
+    `scope: "full"`.
+  - `server.js`: `publishToGitHub` ahora usa `FULL_PUBLISH_PATHS` por defecto
+    (solo restringe a `PUBLISH_PATHS` si se pasa explícitamente `scope: "minimal"`),
+    evitando futuras publicaciones incompletas.
+  - Publicados a `origin/main` todos los archivos faltantes (`css/`, `js/perfil/`,
+    `chat/`, `style.css`, `admin.html`, `server.js` y documentación).
+
+

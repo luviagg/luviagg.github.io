@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <link rel="icon" type="image/webp" href="img/1.webp">
   <style>
     body {
@@ -34,9 +34,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
       border-bottom: 1px solid var(--border);
       padding-bottom: 20px;
       margin-bottom: 24px;
+    }
+    .admin-header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
     .admin-title {
       font-family: var(--font-head);
@@ -46,38 +53,198 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-version {
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 255, 136, 0.12);
+      border: 1px solid rgba(0, 255, 136, 0.35);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .badge-dirty {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 189, 46, 0.15);
+      border: 1px solid rgba(255, 189, 46, 0.5);
+      color: #ffbd2e;
+      white-space: nowrap;
+    }
+    .badge-dirty.show { display: inline-flex; }
+    .badge-dirty::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffbd2e;
+      box-shadow: 0 0 8px #ffbd2e;
     }
     .admin-section {
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border);
       border-radius: var(--r-md);
-      padding: 20px;
-      margin-bottom: 24px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .admin-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      cursor: pointer;
+      list-style: none;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-1);
+      transition: background var(--t-fast);
+    }
+    .admin-section-head::-webkit-details-marker { display: none; }
+    .admin-section-head:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .admin-section-head .chevron,
+    .section-summary .chevron {
+      color: var(--text-2);
+      font-size: 13px;
+      transition: transform 0.2s ease;
+      flex: 0 0 auto;
+    }
+    .admin-section[open] > .admin-section-head .chevron,
+    .section-card[open] > .section-summary .chevron {
+      transform: rotate(180deg);
+    }
+    .admin-section-body {
+      padding: 0 20px 20px;
+    }
+    .panel-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .panel-hint {
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .form-grid .form-group {
+      margin-bottom: 0;
+    }
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 20px 0 10px;
+      padding-top: 14px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .social-row,
+    .project-row {
+      display: grid;
+      gap: 8px;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .social-row {
+      grid-template-columns: 1.1fr 1fr 1.4fr 118px 52px 32px 32px 40px;
+    }
+    .project-row {
+      grid-template-columns: 1fr 1.5fr 1.2fr 118px 32px 32px 40px;
+    }
+    .social-row .form-input,
+    .social-row .form-select,
+    .project-row .form-input,
+    .project-row .form-select {
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .color-input {
+      width: 100%;
+      height: 36px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+    .mini-help {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 4px;
+      line-height: 1.4;
     }
     .section-card {
       background: rgba(0,0,0,0.3);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .section-summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      list-style: none;
+      transition: background var(--t-fast);
+    }
+    .section-summary::-webkit-details-marker { display: none; }
+    .section-summary:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .summary-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-1);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .summary-meta {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    .section-body {
+      padding: 0 16px 16px;
     }
     .section-card-header {
       display: grid;
-      grid-template-columns: 1.5fr 1fr 40px;
+      grid-template-columns: 1.5fr 1fr 32px 32px 40px;
       gap: 10px;
-      align-items: center;
+      align-items: end;
       margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px dashed rgba(255,255,255,0.1);
-    }
-    .admin-section-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-1);
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
     .form-group {
       margin-bottom: 16px;
@@ -113,8 +280,8 @@
     }
     .link-row {
       display: grid;
-      grid-template-columns: 60px 1.2fr 1.5fr 40px;
-      gap: 10px;
+      grid-template-columns: 54px 1.1fr 1.5fr 34px 34px 40px;
+      gap: 8px;
       align-items: center;
       background: rgba(255,255,255,0.02);
       padding: 8px 10px;
@@ -138,6 +305,20 @@
     }
     .btn-icon:hover {
       background: rgba(255, 68, 102, 0.3);
+    }
+    .btn-move {
+      background: rgba(0, 153, 255, 0.12);
+      border-color: rgba(0, 153, 255, 0.3);
+      color: #4db8ff;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .btn-move:hover {
+      background: rgba(0, 153, 255, 0.25);
+    }
+    .btn-icon:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
     }
     .btn-add {
       background: rgba(0, 255, 136, 0.12);
@@ -187,6 +368,7 @@
       border-radius: var(--r-sm);
       font-size: 13px;
       display: none;
+      white-space: pre-wrap;
     }
     .status-msg.success {
       display: block;
@@ -200,63 +382,361 @@
       border: 1px solid rgba(255, 68, 102, 0.4);
       color: var(--red);
     }
+    .status-msg.info {
+      display: block;
+      background: rgba(0, 153, 255, 0.12);
+      border: 1px solid rgba(0, 153, 255, 0.4);
+      color: #4db8ff;
+    }
+    .preview-panel {
+      display: grid;
+      gap: 16px;
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .preview-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .preview-list {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+    }
+    .preview-list li {
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .empty-note {
+      color: var(--text-2);
+      font-size: 13px;
+      font-style: italic;
+      margin: 4px 0;
+    }
+    @media (max-width: 900px) {
+      .social-row,
+      .project-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .social-row .btn-icon,
+      .project-row .btn-icon {
+        width: 100%;
+      }
+    }
+    @media (max-width: 640px) {
+      .admin-container { padding: 20px 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .section-card-header { grid-template-columns: 1fr 1fr; }
+      .section-card-header .btn-icon { width: 100%; }
+      .link-row { grid-template-columns: 54px 1fr 1fr; }
+      .link-row .btn-icon { width: 100%; }
+    }
   </style>
 </head>
 <body>
 
   <div class="admin-container">
-    
+
     <div class="admin-header">
       <div class="admin-title">
-        <span>⚙️</span> Panel de Administración Modular de Secciones & Redes
+        <span>⚙️</span> Panel de Administración del Sitio
+        <span class="admin-version">v5 · 07/12</span>
       </div>
-      <a href="./" style="color: var(--text-2); text-decoration: none; font-size: 13px; font-weight: 500;">← Volver al sitio</a>
+      <div class="admin-header-right">
+        <span id="dirty-badge" class="badge-dirty">Cambios sin guardar</span>
+        <a href="./" style="color: var(--text-2); text-decoration: none; font-size: 13px; font-weight: 500;">← Volver al sitio</a>
+      </div>
     </div>
+
+    <!-- SECCIÓN: PORTADA DEL PERFIL -->
+    <details class="admin-section" data-panel="home" open>
+      <summary class="admin-section-head">
+        <span>🌐 Portada (perfil LuvIA 2)</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <p class="panel-hint">Estos datos alimentan la portada principal desde <code>js/perfil/config.js</code>.</p>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="home-first">Nombre</label>
+            <input type="text" class="form-input" id="home-first" data-site-field="profile.first" placeholder="LUVIA" maxlength="30">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-last">Apellido / marca</label>
+            <input type="text" class="form-input" id="home-last" data-site-field="profile.last" placeholder="GG" maxlength="30">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-role">Rol</label>
+            <input type="text" class="form-input" id="home-role" data-site-field="profile.role" placeholder="Content Creator & Digital Producer" maxlength="90">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-status">Estado</label>
+            <input type="text" class="form-input" id="home-status" data-site-field="profile.status" placeholder="Disponible para colaborar" maxlength="70">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-avatar">Avatar (ruta o URL)</label>
+            <input type="text" class="form-input" id="home-avatar" data-site-field="profile.avatar" placeholder="img/1.webp" maxlength="200">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-badges">Insignias (una por línea)</label>
+            <textarea class="form-textarea" id="home-badges" rows="3" placeholder="Content Creator&#10;CS 1.6"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="home-bio">Bio</label>
+          <textarea class="form-textarea" id="home-bio" data-site-field="profile.bio" rows="2" maxlength="500"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="home-about">Sobre mí</label>
+          <textarea class="form-textarea" id="home-about" data-site-field="profile.about" rows="4" maxlength="1500"></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="home-facts">Datos rápidos (una línea por dato: Etiqueta | Valor)</label>
+            <textarea class="form-textarea" id="home-facts" rows="5" placeholder="Base | Argentina&#10;Enfoque | Contenido &amp; apps"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="home-ctas">Botones CTA (Texto | URL | primary o ghost)</label>
+            <textarea class="form-textarea" id="home-ctas" rows="5" placeholder="Unite al Discord | https://discord.gg/Luviagg | primary"></textarea>
+          </div>
+        </div>
+
+        <div class="list-toolbar">
+          <span>Redes sociales</span>
+          <button type="button" id="btn-add-social" class="btn-add">➕ Agregar red</button>
+        </div>
+        <div id="socials-container"></div>
+
+        <div class="list-toolbar">
+          <span>Proyectos</span>
+          <button type="button" id="btn-add-project" class="btn-add">➕ Agregar proyecto</button>
+        </div>
+        <div id="projects-container"></div>
+      </div>
+    </details>
 
     <!-- SECCIÓN: GESTOR DE SECCIONES MODULARES -->
-    <div class="admin-section">
-      <div class="admin-section-title">
+    <details class="admin-section" data-panel="sections" open>
+      <summary class="admin-section-head">
         <span>📂 Secciones Personalizadas (Redes, Proyectos, Enlaces, etc.)</span>
-        <button type="button" id="btn-add-section" class="btn-add">➕ Crear Nueva Sección</button>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <div class="panel-toolbar">
+          <span class="panel-hint">Creá, ordená y editá las secciones del sidebar.</span>
+          <button type="button" id="btn-add-section" class="btn-add">➕ Crear Nueva Sección</button>
+        </div>
+        <div id="sections-container">
+          <!-- Renderizado dinámico de Secciones y sus Botones/Links -->
+        </div>
       </div>
-
-      <div id="sections-container">
-        <!-- Renderizado dinámico de Secciones y sus Botones/Links -->
-      </div>
-    </div>
+    </details>
 
     <!-- SECCIÓN: PUBLICIDAD & ADSENSE -->
-    <div class="admin-section">
-      <div class="admin-section-title">
+    <details class="admin-section" data-panel="adsense">
+      <summary class="admin-section-head">
         <span>📢 Configuración de Publicidad (Google AdSense)</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <div class="form-group">
+          <label class="form-label" for="adsense-client">ID de Cliente Google AdSense (ca-pub):</label>
+          <input class="form-input" type="text" id="adsense-client" value="ca-pub-3295246390356947" placeholder="ca-pub-XXXXXXXXXXXXXXXX">
+        </div>
       </div>
-
-      <div class="form-group">
-        <label class="form-label" for="adsense-client">ID de Cliente Google AdSense (ca-pub):</label>
-        <input class="form-input" type="text" id="adsense-client" value="ca-pub-3295246390356947" placeholder="ca-pub-XXXXXXXXXXXXXXXX">
-      </div>
-    </div>
+    </details>
 
     <!-- SECCIÓN: ANTI-ADBLOCK CONFIG -->
-    <div class="admin-section">
-      <div class="admin-section-title">
+    <details class="admin-section" data-panel="adblock">
+      <summary class="admin-section-head">
         <span>🛡️ Configuración Anti-AdBlocker</span>
-      </div>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <div class="form-group">
+          <label class="form-label" for="adblock-title">Título del Modal:</label>
+          <input class="form-input" type="text" id="adblock-title" value="Bloqueador de Anuncios Detectado">
+        </div>
 
-      <div class="form-group">
-        <label class="form-label" for="adblock-title">Título del Modal:</label>
-        <input class="form-input" type="text" id="adblock-title" value="Bloqueador de Anuncios Detectado">
+        <div class="form-group">
+          <label class="form-label" for="adblock-msg">Mensaje Principal:</label>
+          <textarea class="form-textarea" id="adblock-msg">Para que la aplicación funcione correctamente y puedas usar los generadores, herramientas y descargas al 100%, por favor desactiva tu AdBlocker / Anti-Publicidad en este sitio.</textarea>
+        </div>
       </div>
+    </details>
 
-      <div class="form-group">
-        <label class="form-label" for="adblock-msg">Mensaje Principal:</label>
-        <textarea class="form-textarea" id="adblock-msg">Para que la aplicación funcione correctamente y puedas usar los generadores, herramientas y descargas al 100%, por favor desactiva tu AdBlocker / Anti-Publicidad en este sitio.</textarea>
+    <!-- SECCIÓN: SEO DE LA PORTADA -->
+    <details class="admin-section" data-panel="seo">
+      <summary class="admin-section-head">
+        <span>🔎 SEO de la portada</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <p class="panel-hint">Se aplica al <code>&lt;title&gt;</code>, la descripción, la URL canónica, Open Graph e imagen social de <code>index.html</code>.</p>
+
+        <div class="form-group">
+          <label class="form-label" for="seo-title">Título de la página</label>
+          <input type="text" class="form-input" id="seo-title" data-site-field="seo.title" maxlength="70" placeholder="LuvIA 2 · Perfil de Luvia GG">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="seo-description">Descripción</label>
+          <textarea class="form-textarea" id="seo-description" data-site-field="seo.description" rows="2" maxlength="200" placeholder="Redes, proyectos y apps de Luvia GG en una sola vista."></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="seo-canonical">URL canónica</label>
+            <input type="url" class="form-input" id="seo-canonical" data-site-field="seo.canonical" placeholder="https://luviagg.github.io/">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="seo-image">Imagen social (ruta o URL)</label>
+            <input type="text" class="form-input" id="seo-image" data-site-field="seo.ogImage" placeholder="img/1.webp">
+          </div>
+        </div>
       </div>
-    </div>
+    </details>
 
-    <!-- BOTÓN GUARDAR CAMBIOS (solo archivo local) -->
+    <!-- SECCIÓN: PORTADA CLÁSICA -->
+    <details class="admin-section" data-panel="clasica">
+      <summary class="admin-section-head">
+        <span>📄 Portada clásica (clasica.html)</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <p class="panel-hint">
+          El nombre, rol, bio, redes y proyectos salen de la sección <strong>Portada</strong> y se regeneran acá al guardar.
+          Acá sólo ajustás la etiqueta superior y el SEO propio de la página clásica.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="clasica-badge">Etiqueta superior</label>
+          <input type="text" class="form-input" id="clasica-badge" data-site-field="clasica.badge" maxlength="40" placeholder="OFFICIAL HUB // 2026">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="clasica-seo-title">Título SEO</label>
+          <input type="text" class="form-input" id="clasica-seo-title" data-site-field="clasica.seo.title" maxlength="70">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="clasica-seo-description">Descripción SEO</label>
+          <textarea class="form-textarea" id="clasica-seo-description" data-site-field="clasica.seo.description" rows="2" maxlength="200"></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="clasica-seo-canonical">URL canónica</label>
+            <input type="url" class="form-input" id="clasica-seo-canonical" data-site-field="clasica.seo.canonical" placeholder="https://luviagg.github.io/clasica.html">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="clasica-seo-image">Imagen social (ruta o URL)</label>
+            <input type="text" class="form-input" id="clasica-seo-image" data-site-field="clasica.seo.ogImage" placeholder="img/1.webp">
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN: TEXTOS DEL BUILDER -->
+    <details class="admin-section" data-panel="builder">
+      <summary class="admin-section-head">
+        <span>🛠️ Textos del CFG Builder</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <p class="panel-hint">Encabezado y metadatos del generador en <code>app/cscfgbuilder/index.html</code>.</p>
+
+        <div class="form-group">
+          <label class="form-label" for="builder-title">Título de la página</label>
+          <input type="text" class="form-input" id="builder-title" data-site-field="builder.title" maxlength="100" placeholder="CS 1.6 CFG Builder — Crea tu Config Perfecta">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="builder-description">Descripción</label>
+          <textarea class="form-textarea" id="builder-description" data-site-field="builder.description" rows="2" maxlength="250"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="builder-logo-sub">Subtítulo del logo</label>
+          <input type="text" class="form-input" id="builder-logo-sub" data-site-field="builder.logoSub" maxlength="50" placeholder="Counter-Strike 1.6">
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN: HERRAMIENTAS -->
+    <details class="admin-section" data-panel="tools">
+      <summary class="admin-section-head">
+        <span>🧰 Herramientas</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <p class="panel-hint">Título de pestaña, descripción y encabezado visible de cada herramienta.</p>
+
+        <div class="list-toolbar"><span>🎧 Audio Trimmer</span></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="tool-audio-title">Título de la página</label>
+            <input type="text" class="form-input" id="tool-audio-title" data-site-field="tools.audio.title" maxlength="100" placeholder="CS Audio Trimmer">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tool-audio-panel-title">Encabezado visible</label>
+            <input type="text" class="form-input" id="tool-audio-panel-title" data-site-field="tools.audio.panelTitle" maxlength="80">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tool-audio-description">Descripción SEO</label>
+          <textarea class="form-textarea" id="tool-audio-description" data-site-field="tools.audio.description" rows="2" maxlength="250" placeholder="Recortá y ajustá clips de audio de CS 1.6 en tu navegador."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tool-audio-panel-subtitle">Subtítulo visible</label>
+          <textarea class="form-textarea" id="tool-audio-panel-subtitle" data-site-field="tools.audio.panelSubtitle" rows="2" maxlength="160"></textarea>
+        </div>
+
+        <div class="list-toolbar"><span>🎞️ GIF Maker</span></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="tool-gif-title">Título de la página</label>
+            <input type="text" class="form-input" id="tool-gif-title" data-site-field="tools.gif.title" maxlength="100" placeholder="CS GIF Maker">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tool-gif-panel-title">Encabezado visible</label>
+            <input type="text" class="form-input" id="tool-gif-panel-title" data-site-field="tools.gif.panelTitle" maxlength="80">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tool-gif-description">Descripción SEO</label>
+          <textarea class="form-textarea" id="tool-gif-description" data-site-field="tools.gif.description" rows="2" maxlength="250" placeholder="Generá GIFs animados para chats y foros desde tu navegador."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tool-gif-panel-subtitle">Subtítulo visible</label>
+          <textarea class="form-textarea" id="tool-gif-panel-subtitle" data-site-field="tools.gif.panelSubtitle" rows="2" maxlength="160"></textarea>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN: VISTA PREVIA -->
+    <details class="admin-section" data-panel="preview">
+      <summary class="admin-section-head">
+        <span>👁️ Vista previa del sidebar</span>
+        <span class="chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="admin-section-body">
+        <div id="preview" class="preview-panel"></div>
+      </div>
+    </details>
+
+    <!-- BOTÓN GUARDAR CAMBIOS (archivos locales) -->
     <button type="button" id="btn-save" class="btn-submit" style="background: linear-gradient(135deg, #0099ff, #0066cc); box-shadow: 0 4px 20px rgba(0, 153, 255, 0.25); margin-bottom: 12px;">
-      <span>💾</span> GUARDAR CAMBIOS EN ARCHIVO LOCAL
+      <span>💾</span> GUARDAR TODO EN ARCHIVOS LOCALES
     </button>
 
     <!-- BOTÓN PUBLICAR EN GITHUB -->
@@ -269,172 +749,858 @@
   </div>
 
   <script>
-    // Estructura de secciones modulares completas
-    let sectionsData = [
-      {
-        id: 'sec-social',
-        title: 'Redes Sociales',
-        styleColor: 'neon-pink-text',
-        links: [
-          { icon: '📱', label: 'TikTok', url: 'https://www.tiktok.com/@luvia.gg' },
-          { icon: '📸', label: 'Instagram', url: 'https://www.instagram.com/luvia.gg' },
-          { icon: '👥', label: 'Facebook', url: 'https://www.facebook.com/LuviaFace/' },
-          { icon: '🐦', label: 'X (Twitter)', url: 'https://x.com/luvia_gg' },
-          { icon: '💬', label: 'Discord (Luviagg)', url: 'https://discord.gg/Luviagg' }
+    const DEFAULT_CONFIG = {
+      sections: [
+        {
+          title: 'Redes Sociales',
+          styleColor: 'neon-pink-text',
+          links: [
+            { icon: '📱', label: 'TikTok', url: 'https://www.tiktok.com/@luvia.gg' },
+            { icon: '📸', label: 'Instagram', url: 'https://www.instagram.com/luvia.gg' },
+            { icon: '👥', label: 'Facebook', url: 'https://www.facebook.com/LuviaFace/' },
+            { icon: '🐦', label: 'X (Twitter)', url: 'https://x.com/luvia_gg' },
+            { icon: '💬', label: 'Discord (Luviagg)', url: 'https://discord.gg/Luviagg' }
+          ]
+        },
+        {
+          title: 'Proyectos',
+          styleColor: 'neon-cyan-text',
+          links: [
+            { icon: '🛠️', label: 'CSCFGBuilder', url: '#' }
+          ]
+        }
+      ],
+      adsenseClient: 'ca-pub-3295246390356947',
+      adblockTitle: 'Bloqueador de Anuncios Detectado',
+      adblockMsg: 'Para que la aplicación funcione correctamente y puedas usar los generadores, herramientas y descargas al 100%, por favor desactiva tu AdBlocker / Anti-Publicidad en este sitio.'
+    };
+
+    const DEFAULT_SITE = {
+      profile: {
+        first: 'LUVIA',
+        last: 'GG',
+        role: 'Content Creator & Digital Producer',
+        bio: 'Bienvenid@ a mi espacio oficial. Conectate conmigo en mis redes o descubrí mis herramientas y aplicaciones interactivas.',
+        avatar: 'img/1.webp',
+        status: 'Disponible para colaborar',
+        badges: ['Content Creator', 'Digital Producer', 'CS 1.6', 'Cyber-Premium'],
+        ctas: [
+          { label: 'Unite al Discord', href: 'https://discord.gg/Luviagg', variant: 'primary' },
+          { label: 'Ver proyectos', href: '#proyectos', variant: 'ghost' }
+        ],
+        about: 'Creo contenido y herramientas para la comunidad gamer, con foco en Counter-Strike 1.6. Este perfil reúne todas mis redes y proyectos en un solo lugar, pensado primero para el celular.',
+        facts: [
+          { label: 'Base', value: 'Argentina' },
+          { label: 'Enfoque', value: 'Contenido & apps' },
+          { label: 'Comunidad', value: 'Discord' },
+          { label: 'Versión', value: 'LuvIA 2 · 2026' }
         ]
       },
-      {
-        id: 'sec-projects',
-        title: 'Proyectos',
-        styleColor: 'neon-cyan-text',
-        links: [
-          { icon: '🛠️', label: 'CSCFGBuilder', url: '#' }
-        ]
+      socials: [
+        { name: 'TikTok', handle: '@luvia.gg', url: 'https://www.tiktok.com/@luvia.gg', icon: 'tiktok', color: '#25f4ee', rgb: '37 244 238' },
+        { name: 'Instagram', handle: '@luvia.gg', url: 'https://www.instagram.com/luvia.gg', icon: 'instagram', color: '#e1306c', rgb: '225 48 108' },
+        { name: 'Facebook', handle: 'LuviaFace', url: 'https://www.facebook.com/LuviaFace/', icon: 'facebook', color: '#4a90ff', rgb: '74 144 255' },
+        { name: 'X (Twitter)', handle: '@luvia_gg', url: 'https://x.com/luvia_gg', icon: 'x', color: '#ffffff', rgb: '255 255 255' },
+        { name: 'Discord', handle: 'Comunidad Luviagg', url: 'https://discord.gg/Luviagg', icon: 'discord', color: '#8b95ff', rgb: '88 101 242' },
+        { name: 'OnlyFans', handle: '@luviagg (VIP)', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', icon: 'onlyfans', color: '#00aff0', rgb: '0 175 240' }
+      ],
+      projects: [
+        { name: 'CS 1.6 CFG Builder', desc: 'Constructor modular de CFG con binds, cvars y optimización de FPS.', href: 'app/cscfgbuilder/', icon: 'crosshair' },
+        { name: 'Grafiti Maker', desc: 'Convertí cualquier imagen en un spray para CS 1.6. Genera tu tempdecal.wad.', href: 'app/grafiti/img2tempdecal-main/web/', icon: 'spray' },
+        { name: 'Audio Trimmer', desc: 'Recortá y ajustá clips de audio directamente en el navegador.', href: 'tools/audio-trimmer/', icon: 'scissors' },
+        { name: 'GIF Maker', desc: 'Generá GIFs animados desde imágenes o videos, sin instalar nada.', href: 'tools/gif-generator/', icon: 'film' }
+      ],
+      seo: {
+        title: 'LuvIA 2 · Perfil de Luvia GG',
+        description: 'Perfil oficial de Luvia GG — redes sociales, proyectos y apps interactivas. Versión móvil.',
+        canonical: 'https://luviagg.github.io/luvia2/',
+        ogImage: 'https://luviagg.github.io/img/1.webp'
+      },
+      builder: {
+        title: 'CS 1.6 CFG Builder — Crea tu Config Perfecta',
+        description: 'Constructor modular de archivos CFG para Counter-Strike 1.6 Steam y No-Steam. Personaliza cada tecla, cvar y comando con descripciones detalladas.',
+        logoSub: 'Counter-Strike 1.6'
+      },
+      clasica: {
+        badge: 'OFFICIAL HUB // 2026',
+        seo: {
+          title: 'LuvIA | Infraestructura & Portafolio de Luvia GG',
+          description: 'Sitio Oficial de Luvia GG. Portafolio Cyber-Premium, Redes Sociales y Proyectos Interactivos.',
+          canonical: 'https://luviagg.github.io/clasica.html',
+          ogImage: 'https://luviagg.github.io/img/1.webp'
+        }
+      },
+      tools: {
+        audio: {
+          title: 'CS Audio Trimmer',
+          description: '',
+          panelTitle: '🔊 Personalizador de Audio',
+          panelSubtitle: 'Recorta y ajusta audios del juego 100% en tu navegador.'
+        },
+        gif: {
+          title: 'CS GIF Maker',
+          description: '',
+          panelTitle: '👾 Creador de GIFs Animados',
+          panelSubtitle: 'Genera pequeños GIFs para chats, WhatsApp o foros del juego.'
+        }
       }
+    };
+
+    const SOCIAL_ICON_OPTIONS = [
+      ['tiktok', 'TikTok'],
+      ['instagram', 'Instagram'],
+      ['facebook', 'Facebook'],
+      ['x', 'X / Twitter'],
+      ['discord', 'Discord'],
+      ['onlyfans', 'OnlyFans']
     ];
 
+    const PROJECT_ICON_OPTIONS = [
+      ['crosshair', 'Mira / CS'],
+      ['spray', 'Spray / Grafiti'],
+      ['scissors', 'Tijeras / Audio'],
+      ['film', 'Film / GIF']
+    ];
+
+    const COLOR_OPTIONS = [
+      ['neon-pink-text', '💖 Neón Rosa'],
+      ['neon-cyan-text', '🩵 Neón Cyan'],
+      ['neon-green-text', '💚 Neón Verde'],
+      ['neon-yellow-text', '💛 Neón Amarillo']
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const clone = (obj) => JSON.parse(JSON.stringify(obj));
+
+    const escapeHtml = (value) => String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    let sectionsData = [];
+    let siteData = clone(DEFAULT_SITE);
+    let baseline = '';
+    const openSections = new Set();
+    const PANEL_KEY = 'csAdminPanelsV2';
+
+    function makeSectionId() {
+      return 'sec-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function getByPath(obj, path) {
+      return path.split('.').reduce((node, key) => (node == null ? undefined : node[key]), obj);
+    }
+
+    function setByPath(obj, path, value) {
+      const keys = path.split('.');
+      let node = obj;
+      for (let i = 0; i < keys.length - 1; i += 1) {
+        if (!node[keys[i]] || typeof node[keys[i]] !== 'object') node[keys[i]] = {};
+        node = node[keys[i]];
+      }
+      node[keys[keys.length - 1]] = value;
+    }
+
+    function iconOptions(options, selected) {
+      return options.map(([value, label]) =>
+        `<option value="${value}" ${value === selected ? 'selected' : ''}>${label}</option>`
+      ).join('');
+    }
+
+    function rgbFromHex(hex) {
+      const match = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+      if (!match) return '255 255 255';
+      const int = parseInt(match[1], 16);
+      return `${(int >> 16) & 255} ${(int >> 8) & 255} ${int & 255}`;
+    }
+
+    function normalizeSocial(social) {
+      const source = social && typeof social === 'object' ? social : {};
+      const icon = SOCIAL_ICON_OPTIONS.some(([value]) => value === source.icon) ? source.icon : 'tiktok';
+      const color = /^#[0-9a-f]{6}$/i.test(String(source.color || '')) ? String(source.color).toLowerCase() : '#ffffff';
+      const rgb = /^\d{1,3} \d{1,3} \d{1,3}$/.test(String(source.rgb || '')) ? String(source.rgb) : rgbFromHex(color);
+      return {
+        name: String(source.name || ''),
+        handle: String(source.handle || ''),
+        url: String(source.url || '#'),
+        icon,
+        color,
+        rgb
+      };
+    }
+
+    function normalizeProject(project) {
+      const source = project && typeof project === 'object' ? project : {};
+      const icon = PROJECT_ICON_OPTIONS.some(([value]) => value === source.icon) ? source.icon : 'crosshair';
+      return {
+        name: String(source.name || ''),
+        desc: String(source.desc || ''),
+        href: String(source.href || '#'),
+        icon
+      };
+    }
+
+    function parseLineList(text) {
+      return String(text == null ? '' : text)
+        .split('\n')
+        .map(line => line.trim())
+        .filter(Boolean);
+    }
+
+    function parseFactsText(text) {
+      return String(text == null ? '' : text)
+        .split('\n')
+        .map(line => line.split('|').map(part => part.trim()))
+        .filter(parts => parts[0])
+        .map(parts => ({ label: parts[0] || '', value: parts[1] || '' }));
+    }
+
+    function parseCtasText(text) {
+      return String(text == null ? '' : text)
+        .split('\n')
+        .map(line => line.split('|').map(part => part.trim()))
+        .filter(parts => parts[0])
+        .map(parts => ({
+          label: parts[0] || '',
+          href: parts[1] || '#',
+          variant: parts[2] === 'ghost' ? 'ghost' : 'primary'
+        }));
+    }
+
+    function renderHomeLists() {
+      const socialsEl = $('socials-container');
+      const projectsEl = $('projects-container');
+
+      socialsEl.innerHTML = siteData.socials.length ? siteData.socials.map((social, i) => `
+        <div class="social-row" data-index="${i}">
+          <input type="text" class="form-input" data-social-field="name" value="${escapeHtml(social.name)}" placeholder="Nombre" title="Nombre de la red">
+          <input type="text" class="form-input" data-social-field="handle" value="${escapeHtml(social.handle)}" placeholder="@usuario" title="Usuario o identificador">
+          <input type="text" class="form-input" data-social-field="url" value="${escapeHtml(social.url)}" placeholder="https://..." title="URL del perfil">
+          <select class="form-select" data-social-field="icon" title="Ícono">${iconOptions(SOCIAL_ICON_OPTIONS, social.icon)}</select>
+          <input type="color" class="color-input" data-social-field="color" value="${escapeHtml(social.color || '#ffffff')}" title="Color de la marca">
+          <button type="button" class="btn-icon btn-move" data-action="move-social-up" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="btn-icon btn-move" data-action="move-social-down" title="Bajar" ${i === siteData.socials.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="btn-icon" data-action="del-social" title="Eliminar red">🗑️</button>
+        </div>
+      `).join('') : '<p class="empty-note">Sin redes sociales.</p>';
+
+      projectsEl.innerHTML = siteData.projects.length ? siteData.projects.map((project, i) => `
+        <div class="project-row" data-index="${i}">
+          <input type="text" class="form-input" data-project-field="name" value="${escapeHtml(project.name)}" placeholder="Nombre" title="Nombre del proyecto">
+          <input type="text" class="form-input" data-project-field="desc" value="${escapeHtml(project.desc)}" placeholder="Descripción" title="Descripción breve">
+          <input type="text" class="form-input" data-project-field="href" value="${escapeHtml(project.href)}" placeholder="app/..." title="Enlace o ruta">
+          <select class="form-select" data-project-field="icon" title="Ícono">${iconOptions(PROJECT_ICON_OPTIONS, project.icon)}</select>
+          <button type="button" class="btn-icon btn-move" data-action="move-project-up" title="Subir" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="btn-icon btn-move" data-action="move-project-down" title="Bajar" ${i === siteData.projects.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="btn-icon" data-action="del-project" title="Eliminar proyecto">🗑️</button>
+        </div>
+      `).join('') : '<p class="empty-note">Sin proyectos.</p>';
+    }
+
+    function applySite(site) {
+      const source = site && typeof site === 'object' ? site : DEFAULT_SITE;
+      const profileSource = source.profile && typeof source.profile === 'object' ? source.profile : {};
+
+      siteData = {
+        profile: {
+          ...clone(DEFAULT_SITE.profile),
+          ...profileSource,
+          badges: Array.isArray(profileSource.badges)
+            ? profileSource.badges.map(String)
+            : clone(DEFAULT_SITE.profile.badges),
+          ctas: Array.isArray(profileSource.ctas)
+            ? profileSource.ctas.map(cta => ({
+                label: String(cta && cta.label || ''),
+                href: String(cta && cta.href || '#'),
+                variant: cta && cta.variant === 'ghost' ? 'ghost' : 'primary'
+              }))
+            : clone(DEFAULT_SITE.profile.ctas),
+          facts: Array.isArray(profileSource.facts)
+            ? profileSource.facts.map(fact => ({
+                label: String(fact && fact.label || ''),
+                value: String(fact && fact.value || '')
+              }))
+            : clone(DEFAULT_SITE.profile.facts)
+        },
+        socials: Array.isArray(source.socials) ? source.socials.map(normalizeSocial) : clone(DEFAULT_SITE.socials),
+        projects: Array.isArray(source.projects) ? source.projects.map(normalizeProject) : clone(DEFAULT_SITE.projects),
+        seo: { ...clone(DEFAULT_SITE.seo), ...(source.seo || {}) },
+        clasica: {
+          ...clone(DEFAULT_SITE.clasica),
+          ...(source.clasica || {}),
+          seo: {
+            ...clone(DEFAULT_SITE.clasica.seo),
+            ...((source.clasica && source.clasica.seo) || {})
+          }
+        },
+        builder: { ...clone(DEFAULT_SITE.builder), ...(source.builder || {}) },
+        tools: {
+          audio: {
+            ...clone(DEFAULT_SITE.tools.audio),
+            ...((source.tools && source.tools.audio) || {})
+          },
+          gif: {
+            ...clone(DEFAULT_SITE.tools.gif),
+            ...((source.tools && source.tools.gif) || {})
+          }
+        }
+      };
+
+      document.querySelectorAll('[data-site-field]').forEach(el => {
+        const value = getByPath(siteData, el.dataset.siteField);
+        el.value = value == null ? '' : String(value);
+      });
+
+      $('home-badges').value = siteData.profile.badges.join('\n');
+      $('home-facts').value = siteData.profile.facts
+        .map(fact => `${fact.label} | ${fact.value}`)
+        .join('\n');
+      $('home-ctas').value = siteData.profile.ctas
+        .map(cta => `${cta.label} | ${cta.href} | ${cta.variant}`)
+        .join('\n');
+
+      renderHomeLists();
+      updateDirtyUI();
+    }
+
+    function siteSnapshot() {
+      return {
+        profile: clone(siteData.profile),
+        socials: clone(siteData.socials),
+        projects: clone(siteData.projects),
+        seo: clone(siteData.seo),
+        clasica: clone(siteData.clasica),
+        builder: clone(siteData.builder),
+        tools: clone(siteData.tools)
+      };
+    }
+
+    function colorOptions(selected) {
+      return COLOR_OPTIONS.map(([value, label]) =>
+        `<option value="${value}" ${value === selected ? 'selected' : ''}>${label}</option>`
+      ).join('');
+    }
+
+    function captureOpenSections() {
+      document.querySelectorAll('#sections-container details.section-card').forEach(el => {
+        if (el.open) openSections.add(el.dataset.sectionId);
+        else openSections.delete(el.dataset.sectionId);
+      });
+    }
+
     function renderSections() {
-      const container = document.getElementById('sections-container');
-      container.innerHTML = sectionsData.map((sec, secIdx) => `
-        <div class="section-card">
-          <div class="section-card-header">
-            <div>
-              <label class="form-label">Título de la Sección:</label>
-              <input type="text" class="form-input" value="${sec.title}" placeholder="ej: Redes Sociales, Mis Canales..." onchange="sectionsData[${secIdx}].title = this.value">
-            </div>
-            <div>
-              <label class="form-label">Estilo / Color Neon:</label>
-              <select class="form-select" onchange="sectionsData[${secIdx}].styleColor = this.value">
-                <option value="neon-pink-text" ${sec.styleColor === 'neon-pink-text' ? 'selected' : ''}>💖 Neón Rosa</option>
-                <option value="neon-cyan-text" ${sec.styleColor === 'neon-cyan-text' ? 'selected' : ''}>🩵 Neón Cyan</option>
-                <option value="neon-green-text" ${sec.styleColor === 'neon-green-text' ? 'selected' : ''}>💚 Neón Verde</option>
-                <option value="neon-yellow-text" ${sec.styleColor === 'neon-yellow-text' ? 'selected' : ''}>💛 Neón Amarillo</option>
-              </select>
-            </div>
-            <button type="button" class="btn-icon" onclick="removeSection(${secIdx})" title="Eliminar Sección Completa">🗑️</button>
-          </div>
+      const container = $('sections-container');
+      captureOpenSections();
 
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <span style="font-size: 12px; font-weight: 600; color: var(--text-2);">Enlaces / Botones de esta sección:</span>
-            <button type="button" class="btn-add" onclick="addLinkToSection(${secIdx})">➕ Agregar Botón</button>
-          </div>
+      const validIds = new Set(sectionsData.map(sec => sec._id));
+      [...openSections].forEach(id => {
+        if (!validIds.has(id)) openSections.delete(id);
+      });
 
-          <div id="links-container-${secIdx}">
-            ${sec.links.map((link, linkIdx) => `
-              <div class="link-row">
-                <input type="text" class="form-input" value="${link.icon}" placeholder="Icono" onchange="sectionsData[${secIdx}].links[${linkIdx}].icon = this.value">
-                <input type="text" class="form-input" value="${link.label}" placeholder="Nombre" onchange="sectionsData[${secIdx}].links[${linkIdx}].label = this.value">
-                <input type="text" class="form-input" value="${link.url}" placeholder="URL / Enlace" onchange="sectionsData[${secIdx}].links[${linkIdx}].url = this.value">
-                <button type="button" class="btn-icon" onclick="removeLinkFromSection(${secIdx}, ${linkIdx})" title="Eliminar Botón">🗑️</button>
+      if (!sectionsData.length) {
+        container.innerHTML = '<p class="empty-note">No hay secciones. Usá "Crear Nueva Sección".</p>';
+        renderPreview();
+        updateDirtyUI();
+        return;
+      }
+
+      container.innerHTML = sectionsData.map((sec, secIdx) => {
+        const linksHtml = sec.links.map((link, linkIdx) => `
+          <div class="link-row">
+            <input type="text" class="form-input" data-field="icon" data-sec="${secIdx}" data-link="${linkIdx}" value="${escapeHtml(link.icon)}" placeholder="Icono" title="Icono / emoji">
+            <input type="text" class="form-input" data-field="label" data-sec="${secIdx}" data-link="${linkIdx}" value="${escapeHtml(link.label)}" placeholder="Nombre">
+            <input type="text" class="form-input" data-field="url" data-sec="${secIdx}" data-link="${linkIdx}" value="${escapeHtml(link.url)}" placeholder="URL / Enlace">
+            <button type="button" class="btn-icon btn-move" data-action="move-link-up" data-sec="${secIdx}" data-link="${linkIdx}" title="Subir enlace" ${linkIdx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn-icon btn-move" data-action="move-link-down" data-sec="${secIdx}" data-link="${linkIdx}" title="Bajar enlace" ${linkIdx === sec.links.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn-icon" data-action="del-link" data-sec="${secIdx}" data-link="${linkIdx}" title="Eliminar enlace">🗑️</button>
+          </div>
+        `).join('');
+
+        const isOpen = openSections.has(sec._id);
+        const linkCountLabel = `${sec.links.length} enlace${sec.links.length === 1 ? '' : 's'}`;
+
+        return `
+          <details class="section-card" data-section-id="${escapeHtml(sec._id)}" ${isOpen ? 'open' : ''}>
+            <summary class="section-summary">
+              <span class="summary-title">${escapeHtml(sec.title || '(sin título)')}</span>
+              <span class="summary-meta">${linkCountLabel}</span>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </summary>
+            <div class="section-body">
+              <div class="section-card-header">
+                <div>
+                  <label class="form-label">Título de la Sección:</label>
+                  <input type="text" class="form-input" data-field="title" data-sec="${secIdx}" value="${escapeHtml(sec.title)}" placeholder="ej: Redes Sociales, Mis Canales...">
+                </div>
+                <div>
+                  <label class="form-label">Estilo / Color Neon:</label>
+                  <select class="form-select" data-field="styleColor" data-sec="${secIdx}">
+                    ${colorOptions(sec.styleColor)}
+                  </select>
+                </div>
+                <button type="button" class="btn-icon btn-move" data-action="move-section-up" data-sec="${secIdx}" title="Subir sección" ${secIdx === 0 ? 'disabled' : ''}>↑</button>
+                <button type="button" class="btn-icon btn-move" data-action="move-section-down" data-sec="${secIdx}" title="Bajar sección" ${secIdx === sectionsData.length - 1 ? 'disabled' : ''}>↓</button>
+                <button type="button" class="btn-icon" data-action="del-section" data-sec="${secIdx}" title="Eliminar sección completa">🗑️</button>
               </div>
-            `).join('')}
-          </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-2);">Enlaces / Botones de esta sección:</span>
+                <button type="button" class="btn-add" data-action="add-link" data-sec="${secIdx}">➕ Agregar Botón</button>
+              </div>
+
+              <div>${linksHtml || '<p class="empty-note">Sin enlaces en esta sección.</p>'}</div>
+            </div>
+          </details>
+        `;
+      }).join('');
+
+      renderPreview();
+      updateDirtyUI();
+    }
+
+    function renderPreview() {
+      const el = $('preview');
+      if (!sectionsData.length) {
+        el.innerHTML = '<p class="empty-note">Sin secciones para mostrar.</p>';
+        return;
+      }
+      el.innerHTML = sectionsData.map(sec => `
+        <div>
+          <div class="preview-label ${escapeHtml(sec.styleColor)}">${escapeHtml(sec.title || '(sin título)')}</div>
+          <ul class="preview-list">
+            ${sec.links.map(link => `<li><span>${escapeHtml(link.icon)}</span> ${escapeHtml(link.label || '(sin nombre)')}</li>`).join('')}
+          </ul>
         </div>
       `).join('');
     }
 
-    function addLinkToSection(secIdx) {
-      sectionsData[secIdx].links.push({ icon: '🔗', label: 'Nuevo Enlace', url: 'https://' });
-      renderSections();
+    function networksSnapshot() {
+      return {
+        sections: sectionsData.map(sec => ({
+          title: sec.title,
+          styleColor: sec.styleColor,
+          links: sec.links
+        })),
+        adsenseClient: $('adsense-client').value.trim(),
+        adblockTitle: $('adblock-title').value.trim(),
+        adblockMsg: $('adblock-msg').value.trim()
+      };
     }
 
-    function removeLinkFromSection(secIdx, linkIdx) {
-      sectionsData[secIdx].links.splice(linkIdx, 1);
-      renderSections();
+    function currentSnapshot() {
+      return JSON.stringify({
+        networks: networksSnapshot(),
+        site: siteSnapshot()
+      });
     }
 
-    function removeSection(secIdx) {
-      if (confirm(`¿Eliminar la sección "${sectionsData[secIdx].title}" completa?`)) {
+    function updateDirtyUI() {
+      const dirty = currentSnapshot() !== baseline;
+      $('dirty-badge').classList.toggle('show', dirty);
+      document.title = (dirty ? '• ' : '') + 'Admin Dashboard — CS 1.6 CFG Builder';
+      return dirty;
+    }
+
+    function moveItem(arr, from, to) {
+      if (to < 0 || to >= arr.length || from === to) return;
+      const [item] = arr.splice(from, 1);
+      arr.splice(to, 0, item);
+    }
+
+    function normalizeSection(sec, fallbackId) {
+      const source = sec && typeof sec === 'object' ? sec : {};
+      const styleColor = COLOR_OPTIONS.some(([value]) => value === source.styleColor)
+        ? source.styleColor
+        : 'neon-pink-text';
+      const links = Array.isArray(source.links)
+        ? source.links.map(link => ({
+            icon: String(link && link.icon || ''),
+            label: String(link && link.label || ''),
+            url: String(link && link.url || '#')
+          }))
+        : [];
+      return {
+        _id: String(source._id || fallbackId || makeSectionId()),
+        title: String(source.title || ''),
+        styleColor,
+        links
+      };
+    }
+
+    function applyConfig(config) {
+      const source = config && typeof config === 'object' ? config : {};
+      const previousIds = sectionsData.map(sec => sec && sec._id);
+      const sourceSections = Array.isArray(source.sections) ? source.sections : DEFAULT_CONFIG.sections;
+      sectionsData = sourceSections.map((sec, index) => normalizeSection(sec, previousIds[index]));
+
+      $('adsense-client').value = source.adsenseClient || DEFAULT_CONFIG.adsenseClient;
+      $('adblock-title').value = source.adblockTitle || DEFAULT_CONFIG.adblockTitle;
+      $('adblock-msg').value = source.adblockMsg || DEFAULT_CONFIG.adblockMsg;
+
+      renderSections();
+      updateDirtyUI();
+    }
+
+    function setStatus(type, message) {
+      const el = $('deploy-status');
+      el.className = 'status-msg' + (type ? ' ' + type : '');
+      el.textContent = message || '';
+    }
+
+    function onFieldInput(e) {
+      const el = e.target;
+      if (!el.matches('[data-field]')) return;
+
+      const secIdx = Number(el.dataset.sec);
+      const field = el.dataset.field;
+      const sec = sectionsData[secIdx];
+      if (!sec) return;
+
+      if (field === 'title') {
+        sec.title = el.value;
+        const summaryTitle = el.closest('details.section-card')?.querySelector('.summary-title');
+        if (summaryTitle) summaryTitle.textContent = el.value || '(sin título)';
+      } else if (field === 'styleColor') {
+        sec.styleColor = el.value;
+      } else if (el.dataset.link !== undefined) {
+        const link = sec.links[Number(el.dataset.link)];
+        if (link) link[field] = el.value;
+      }
+
+      renderPreview();
+      updateDirtyUI();
+    }
+
+    function onActionClick(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const secIdx = Number(btn.dataset.sec);
+      const action = btn.dataset.action;
+      const sec = sectionsData[secIdx];
+
+      if (action === 'add-link' && sec) {
+        sec.links.push({ icon: '🔗', label: 'Nuevo Enlace', url: 'https://' });
+      } else if (action === 'del-link' && sec) {
+        const linkIdx = Number(btn.dataset.link);
+        if (!confirm('¿Eliminar este botón?')) return;
+        sec.links.splice(linkIdx, 1);
+      } else if ((action === 'move-link-up' || action === 'move-link-down') && sec) {
+        const linkIdx = Number(btn.dataset.link);
+        moveItem(sec.links, linkIdx, action === 'move-link-up' ? linkIdx - 1 : linkIdx + 1);
+      } else if (action === 'del-section' && sec) {
+        if (!confirm(`¿Eliminar la sección "${sec.title}" completa?`)) return;
         sectionsData.splice(secIdx, 1);
-        renderSections();
+      } else if (action === 'move-section-up' || action === 'move-section-down') {
+        moveItem(sectionsData, secIdx, action === 'move-section-up' ? secIdx - 1 : secIdx + 1);
+      } else {
+        return;
+      }
+
+      renderSections();
+    }
+
+    async function loadAll() {
+      setStatus('info', 'Cargando el contenido del sitio…');
+      let networksError = '';
+      let siteError = '';
+
+      try {
+        const res = await fetch('/api/get-config', { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Respuesta inválida.');
+        applyConfig(data.config);
+      } catch (err) {
+        applyConfig(DEFAULT_CONFIG);
+        networksError = err.message;
+      }
+
+      try {
+        const res = await fetch('/api/get-site', { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Respuesta inválida.');
+        applySite(data.site);
+      } catch (err) {
+        applySite(DEFAULT_SITE);
+        siteError = err.message;
+      }
+
+      baseline = currentSnapshot();
+      updateDirtyUI();
+
+      if (networksError || siteError) {
+        const parts = [];
+        if (networksError) parts.push('Sidebar: ' + networksError);
+        if (siteError) parts.push('Sitio: ' + siteError);
+        setStatus('error', `⚠️ No se pudo cargar todo (${parts.join(' | ')}). Se muestran valores por defecto donde falló.`);
+      } else {
+        setStatus('success', '✅ Contenido del sitio cargado.');
       }
     }
 
-    document.getElementById('btn-add-section').addEventListener('click', () => {
-      sectionsData.push({
-        id: 'sec-' + Date.now(),
-        title: 'Nueva Sección',
-        styleColor: 'neon-cyan-text',
-        links: [
-          { icon: '⭐', label: 'Enlace 1', url: 'https://' }
-        ]
-      });
-      renderSections();
-    });
-
-    // Cargar render inicial
-    renderSections();
-
-    // Función auxiliar para mostrar el estado
-    function showStatus(cls, msg) {
-      const statusDiv = document.getElementById('deploy-status');
-      statusDiv.className = 'status-msg ' + cls;
-      statusDiv.innerText = msg;
-    }
-
-    // BOTÓN: Guardar cambios en archivo local (CFG Builder)
-    document.getElementById('btn-save').addEventListener('click', async () => {
-      const btn = document.getElementById('btn-save');
-      const statusDiv = document.getElementById('deploy-status');
+    async function saveConfig() {
+      const btn = $('btn-save');
+      const original = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '⏳ Guardando...';
-      statusDiv.className = 'status-msg';
-      statusDiv.style.display = 'none';
+      btn.innerHTML = '⏳ Guardando…';
+      setStatus('info', 'Guardando en los archivos locales…');
 
       try {
-        const saveRes = await fetch('/api/save-networks', {
+        const res = await fetch('/api/save-all', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            sections: sectionsData,
-            adsenseClient: document.getElementById('adsense-client').value,
-            adblockTitle: document.getElementById('adblock-title').value,
-            adblockMsg: document.getElementById('adblock-msg').value
+            networks: networksSnapshot(),
+            site: siteSnapshot()
           })
         });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Error al guardar los archivos.');
 
-        const saveData = await saveRes.json();
-        if (saveRes.ok && saveData.success) {
-          showStatus('success', '✅ Cambios guardados correctamente en el archivo local. Ya podés publicar en GitHub.');
-        } else {
-          throw new Error(saveData.error || 'Error al guardar el archivo.');
-        }
+        applyConfig(data.networks || DEFAULT_CONFIG);
+        applySite(data.site || siteData);
+        baseline = currentSnapshot();
+        updateDirtyUI();
+        setStatus('success', '✅ Cambios guardados en index.html, clasica.html, las herramientas y el CFG Builder.');
+        return true;
       } catch (err) {
-        showStatus('error', `❌ Error al guardar: ${err.message}`);
+        setStatus('error', `❌ Error al guardar: ${err.message}`);
+        return false;
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '💾 GUARDAR CAMBIOS EN ARCHIVO LOCAL';
+        btn.innerHTML = original;
       }
-    });
+    }
 
-    // BOTÓN: Publicar en GitHub (git push)
-    document.getElementById('btn-deploy').addEventListener('click', async () => {
-      const btn = document.getElementById('btn-deploy');
+    function onSiteFieldInput(e) {
+      const el = e.target.closest('[data-site-field]');
+      if (!el) return;
+      setByPath(siteData, el.dataset.siteField, el.value);
+      updateDirtyUI();
+    }
+
+    function onSocialRowInput(e) {
+      const field = e.target.dataset.socialField;
+      if (!field) return;
+      const row = e.target.closest('.social-row');
+      const social = siteData.socials[Number(row.dataset.index)];
+      if (!social) return;
+      social[field] = e.target.value;
+      if (field === 'color') social.rgb = rgbFromHex(e.target.value);
+      updateDirtyUI();
+    }
+
+    function onSocialAction(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const row = btn.closest('.social-row');
+      const index = Number(row.dataset.index);
+      const action = btn.dataset.action;
+
+      if (action === 'del-social') {
+        if (!confirm(`¿Eliminar la red "${siteData.socials[index].name}"?`)) return;
+        siteData.socials.splice(index, 1);
+      } else if (action === 'move-social-up') {
+        moveItem(siteData.socials, index, index - 1);
+      } else if (action === 'move-social-down') {
+        moveItem(siteData.socials, index, index + 1);
+      } else {
+        return;
+      }
+
+      renderHomeLists();
+      updateDirtyUI();
+    }
+
+    function onProjectRowInput(e) {
+      const field = e.target.dataset.projectField;
+      if (!field) return;
+      const row = e.target.closest('.project-row');
+      const project = siteData.projects[Number(row.dataset.index)];
+      if (!project) return;
+      project[field] = e.target.value;
+      updateDirtyUI();
+    }
+
+    function onProjectAction(e) {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const row = btn.closest('.project-row');
+      const index = Number(row.dataset.index);
+      const action = btn.dataset.action;
+
+      if (action === 'del-project') {
+        if (!confirm(`¿Eliminar el proyecto "${siteData.projects[index].name}"?`)) return;
+        siteData.projects.splice(index, 1);
+      } else if (action === 'move-project-up') {
+        moveItem(siteData.projects, index, index - 1);
+      } else if (action === 'move-project-down') {
+        moveItem(siteData.projects, index, index + 1);
+      } else {
+        return;
+      }
+
+      renderHomeLists();
+      updateDirtyUI();
+    }
+
+    async function publishToGitHub() {
+      if (updateDirtyUI()) {
+        const saveFirst = confirm('Hay cambios sin guardar. ¿Querés guardarlos antes de publicar?');
+        if (!saveFirst) {
+          setStatus('error', 'Guardá los cambios antes de publicar.');
+          return;
+        }
+        const saved = await saveConfig();
+        if (!saved) return;
+      }
+
+      if (!confirm('¿Publicar los cambios en GitHub ahora? Se hará commit y push.')) return;
+
+      const now = new Date();
+      const stamp = `${now.toLocaleDateString('es-AR')} ${now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}`;
+      const message = `admin: publicar cambios del sitio (${stamp})`;
+
+      const btn = $('btn-deploy');
+      const original = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '⏳ Subiendo a GitHub...';
-      document.getElementById('deploy-status').className = 'status-msg';
+      btn.innerHTML = '⏳ Subiendo a GitHub…';
+      setStatus('info', 'Publicando en GitHub…');
 
       try {
         const res = await fetch('/api/publish-github', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, scope: 'full' })
         });
-
         const data = await res.json();
-
-        if (res.ok && data.success) {
-          showStatus('success', '🚀 ' + data.message);
-        } else {
+        if (!res.ok || !data.success) {
           throw new Error(data.message || data.details || 'Error al publicar.');
         }
-
+        setStatus('success', '🚀 ' + data.message);
       } catch (err) {
-        showStatus('error', `❌ Error: ${err.message}`);
+        setStatus('error', `❌ Error: ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '🚀 PUBLICAR EN GITHUB (git push)';
+        btn.innerHTML = original;
+      }
+    }
+
+    $('btn-add-section').addEventListener('click', () => {
+      const section = {
+        _id: makeSectionId(),
+        title: 'Nueva Sección',
+        styleColor: 'neon-cyan-text',
+        links: [{ icon: '⭐', label: 'Enlace 1', url: 'https://' }]
+      };
+      sectionsData.push(section);
+      openSections.add(section._id);
+      renderSections();
+
+      const titleInput = $('sections-container')
+        .querySelector(`details[data-section-id="${section._id}"] input[data-field="title"]`);
+      if (titleInput) titleInput.focus();
+    });
+
+    function initPanelState() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(PANEL_KEY) || '{}') || {};
+      } catch (_) {
+        saved = {};
+      }
+
+      document.querySelectorAll('details.admin-section[data-panel]').forEach(el => {
+        const key = el.dataset.panel;
+        if (Object.prototype.hasOwnProperty.call(saved, key)) el.open = !!saved[key];
+
+        el.addEventListener('toggle', () => {
+          saved[key] = el.open;
+          try {
+            localStorage.setItem(PANEL_KEY, JSON.stringify(saved));
+          } catch (_) {
+            /* localStorage no disponible: se ignora */
+          }
+        });
+      });
+    }
+
+    $('sections-container').addEventListener('input', onFieldInput);
+    $('sections-container').addEventListener('click', onActionClick);
+
+    document.addEventListener('input', onSiteFieldInput);
+    document.addEventListener('change', onSiteFieldInput);
+
+    $('home-badges').addEventListener('input', () => {
+      siteData.profile.badges = parseLineList($('home-badges').value);
+      updateDirtyUI();
+    });
+
+    $('home-facts').addEventListener('input', () => {
+      siteData.profile.facts = parseFactsText($('home-facts').value);
+      updateDirtyUI();
+    });
+
+    $('home-ctas').addEventListener('input', () => {
+      siteData.profile.ctas = parseCtasText($('home-ctas').value);
+      updateDirtyUI();
+    });
+
+    $('socials-container').addEventListener('input', onSocialRowInput);
+    $('socials-container').addEventListener('change', onSocialRowInput);
+    $('socials-container').addEventListener('click', onSocialAction);
+
+    $('projects-container').addEventListener('input', onProjectRowInput);
+    $('projects-container').addEventListener('change', onProjectRowInput);
+    $('projects-container').addEventListener('click', onProjectAction);
+
+    $('btn-add-social').addEventListener('click', () => {
+      siteData.socials.push({
+        name: 'Nueva Red',
+        handle: '@usuario',
+        url: 'https://',
+        icon: 'tiktok',
+        color: '#00ff88',
+        rgb: '0 255 136'
+      });
+      renderHomeLists();
+      updateDirtyUI();
+    });
+
+    $('btn-add-project').addEventListener('click', () => {
+      siteData.projects.push({
+        name: 'Nuevo Proyecto',
+        desc: 'Descripción breve',
+        href: 'https://',
+        icon: 'crosshair'
+      });
+      renderHomeLists();
+      updateDirtyUI();
+    });
+
+    ['adsense-client', 'adblock-title', 'adblock-msg'].forEach(id => {
+      $(id).addEventListener('input', () => {
+        renderPreview();
+        updateDirtyUI();
+      });
+    });
+
+    $('btn-save').addEventListener('click', saveConfig);
+    $('btn-deploy').addEventListener('click', publishToGitHub);
+
+    window.addEventListener('beforeunload', (e) => {
+      if (updateDirtyUI()) {
+        e.preventDefault();
+        e.returnValue = '';
       }
     });
+
+    initPanelState();
+    applySite(DEFAULT_SITE);
+    renderSections();
+    loadAll();
   </script>
 
 </body>
