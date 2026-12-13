@@ -973,11 +973,37 @@ function publishToGitHub(rawMessage, res, scope) {
         })
         .filter(file => file && !/\.bak$/i.test(file) && !file.startsWith('node_modules/') && !file.startsWith('app/grafiti/'));
 
+      const doPush = (successMsg) => {
+        execFile('git', ['push', 'origin', branch], { cwd: ROOT_DIR }, (pushErr, stdout, stderr) => {
+          if (pushErr) {
+            console.error('Error en git push:', stderr || pushErr.message);
+            return sendJson(res, 500, {
+              success: false,
+              message: 'Error al subir los cambios a GitHub. Verificá las credenciales de Windows.',
+              details: stderr || pushErr.message
+            });
+          }
+
+          console.log('Publicación a GitHub completada.');
+          sendJson(res, 200, {
+            success: true,
+            message: successMsg,
+            details: stdout
+          });
+        });
+      };
+
       if (!changedFiles.length) {
-        return sendJson(res, 200, {
-          success: true,
-          message: 'No hay cambios para publicar.',
-          details: ''
+        return execFile('git', ['rev-list', '--count', `origin/${branch}..HEAD`], { cwd: ROOT_DIR }, (aheadErr, aheadOut) => {
+          const aheadCount = aheadErr ? 0 : parseInt(String(aheadOut).trim(), 10) || 0;
+          if (aheadCount > 0) {
+            return doPush(`¡${aheadCount} commit(s) pendiente(s) publicados en GitHub! (rama: ${branch})`);
+          }
+          return sendJson(res, 200, {
+            success: true,
+            message: 'No hay cambios para publicar.',
+            details: ''
+          });
         });
       }
 
@@ -1001,23 +1027,7 @@ function publishToGitHub(rawMessage, res, scope) {
             });
           }
 
-          execFile('git', ['push', 'origin', branch], { cwd: ROOT_DIR }, (pushErr, stdout, stderr) => {
-            if (pushErr) {
-              console.error('Error en git push:', stderr || pushErr.message);
-              return sendJson(res, 500, {
-                success: false,
-                message: 'Error al subir los cambios a GitHub. Verificá las credenciales de Windows.',
-                details: stderr || pushErr.message
-              });
-            }
-
-            console.log('Publicación a GitHub completada.');
-            sendJson(res, 200, {
-              success: true,
-              message: `¡${changedFiles.length} archivo(s) publicados en GitHub! (rama: ${branch})`,
-              details: stdout
-            });
-          });
+          doPush(`¡${changedFiles.length} archivo(s) publicados en GitHub! (rama: ${branch})`);
         });
       });
     });
