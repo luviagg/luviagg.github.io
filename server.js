@@ -39,6 +39,8 @@ const FULL_PUBLISH_PATHS = [
   'admin.html',
   'style.css',
   '404.html',
+  'robots.txt',
+  'sitemap.xml',
   'ads.txt',
   'css',
   'js',

@@ -1319,6 +1319,9 @@ const APP = {
     const sprayFileInput = document.getElementById('spray-file-input');
     const sprayDownloadWadBtn = document.getElementById('btn-download-wad');
     const sprayResampleChk = document.getElementById('point-resample');
+    const sprayDitherChk = document.getElementById('spray-dither');
+    const spraySharpenChk = document.getElementById('spray-sharpen');
+    const sprayMaxPixelsSel = document.getElementById('spray-max-pixels');
 
     if (sprayDropArea && sprayFileInput) {
       sprayDropArea.addEventListener('click', () => sprayFileInput.click());
@@ -1354,13 +1357,15 @@ const APP = {
       }, false);
     }
     
-    if (sprayResampleChk) {
-      sprayResampleChk.addEventListener('change', () => {
-        if (this.sprayFile) {
-          this.handleSprayFileSelect(this.sprayFile);
-        }
-      });
-    }
+    [sprayResampleChk, sprayDitherChk, spraySharpenChk, sprayMaxPixelsSel].forEach(el => {
+      if (el) {
+        el.addEventListener('change', () => {
+          if (this.sprayFile) {
+            this.handleSprayFileSelect(this.sprayFile);
+          }
+        });
+      }
+    });
 
     if (sprayDownloadWadBtn) {
       sprayDownloadWadBtn.addEventListener('click', () => {
@@ -2266,6 +2271,459 @@ const APP = {
     if (dropdown) dropdown.classList.remove('open');
   },
 
+  computeOptimalSpraySize(srcW, srcH, maxPixels = 14336) {
+    // Si ya es múltiplo de 16 y entra en el límite, respetar tamaño original
+    if (
+      srcW >= 16 && srcH >= 16 &&
+      srcW <= 256 && srcH <= 256 &&
+      srcW % 16 === 0 && srcH % 16 === 0 &&
+      srcW * srcH <= maxPixels
+    ) {
+      return { w: srcW, h: srcH };
+    }
+
+    const targetRatio = srcW / srcH;
+    // Preferimos aprovechar al menos ~9216 px (96x96) cuando sea posible
+    const minAreaPref = Math.min(9216, maxPixels);
+    let best = null;
+    let bestScore = Infinity;
+
+    for (let w = 16; w <= 256; w += 16) {
+      for (let h = 16; h <= 256; h += 16) {
+        const area = w * h;
+        if (area > maxPixels) continue;
+
+        const r = w / h;
+        // Error relativo de proporción (simétrico entre horizontal y vertical)
+        const ratioErr = Math.abs(Math.log(r / targetRatio));
+        // Penalizar áreas pequeñas para maximizar nitidez/tamaño en pared
+        const areaPenalty = (area < minAreaPref ? 1.5 : 0) + (1 - area / maxPixels) * 0.18;
+        const score = ratioErr * 2.2 + areaPenalty;
+
+        if (score < bestScore || (Math.abs(score - bestScore) < 1e-6 && (!best || area > best.w * best.h))) {
+          bestScore = score;
+          best = { w, h };
+        }
+      }
+    }
+
+    return best || { w: 96, h: 96 };
+  },
+
+  resizeImageLanczos3(img, dstW, dstH, usePointResample, applySharpen) {
+    if (usePointResample) {
+      const c = document.createElement('canvas');
+      c.width = dstW;
+      c.height = dstH;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, dstW, dstH);
+      const data = ctx.getImageData(0, 0, dstW, dstH).data;
+      // Alpha binario limpio
+      for (let i = 0; i < data.length; i += 4) {
+        data[i + 3] = data[i + 3] >= 128 ? 255 : 0;
+      }
+      return data;
+    }
+
+    // Pre-downscale rápido si la imagen es muy grande (>4x del destino) para mantenerlo instantáneo
+    let srcW = img.naturalWidth || img.width;
+    let srcH = img.naturalHeight || img.height;
+    const maxPreW = dstW * 4;
+    const maxPreH = dstH * 4;
+    if (srcW > maxPreW || srcH > maxPreH) {
+      const s = Math.min(maxPreW / srcW, maxPreH / srcH);
+      srcW = Math.max(dstW, Math.round(srcW * s));
+      srcH = Math.max(dstH, Math.round(srcH * s));
+    }
+
+    const srcCanvas = document.createElement('canvas');
+    srcCanvas.width = srcW;
+    srcCanvas.height = srcH;
+    const srcCtx = srcCanvas.getContext('2d');
+    srcCtx.imageSmoothingEnabled = true;
+    srcCtx.imageSmoothingQuality = 'high';
+    srcCtx.drawImage(img, 0, 0, srcW, srcH);
+    const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
+
+    // Premultiplicar por alpha para evitar halos negros en bordes transparentes
+    const srcPremul = new Float32Array(srcW * srcH * 4);
+    for (let i = 0; i < srcData.length; i += 4) {
+      const a = srcData[i + 3] / 255;
+      srcPremul[i] = srcData[i] * a;
+      srcPremul[i + 1] = srcData[i + 1] * a;
+      srcPremul[i + 2] = srcData[i + 2] * a;
+      srcPremul[i + 3] = srcData[i + 3];
+    }
+
+    const lanczos3 = (x) => {
+      if (x === 0) return 1;
+      const ax = Math.abs(x);
+      if (ax >= 3) return 0;
+      const px = Math.PI * ax;
+      const px3 = px / 3;
+      return (Math.sin(px) / px) * (Math.sin(px3) / px3);
+    };
+
+    // Pasada horizontal: srcW x srcH -> dstW x srcH
+    const tmp = new Float32Array(dstW * srcH * 4);
+    const scaleX = srcW / dstW;
+    const supportX = Math.max(3, 3 * scaleX);
+    const invScaleX = scaleX > 1 ? 1 / scaleX : 1;
+
+    for (let x = 0; x < dstW; x++) {
+      const center = (x + 0.5) * scaleX - 0.5;
+      const left = Math.max(0, Math.floor(center - supportX));
+      const right = Math.min(srcW - 1, Math.ceil(center + supportX));
+      const weights = [];
+      let wSum = 0;
+      for (let i = left; i <= right; i++) {
+        const w = lanczos3((i - center) * invScaleX);
+        weights.push(w);
+        wSum += w;
+      }
+      const invWSum = wSum !== 0 ? 1 / wSum : 1;
+
+      for (let y = 0; y < srcH; y++) {
+        let r = 0, g = 0, b = 0, a = 0;
+        const rowOff = y * srcW * 4;
+        for (let i = left, k = 0; i <= right; i++, k++) {
+          const wt = weights[k] * invWSum;
+          const idx = rowOff + i * 4;
+          r += srcPremul[idx] * wt;
+          g += srcPremul[idx + 1] * wt;
+          b += srcPremul[idx + 2] * wt;
+          a += srcPremul[idx + 3] * wt;
+        }
+        const dstIdx = (y * dstW + x) * 4;
+        tmp[dstIdx] = r;
+        tmp[dstIdx + 1] = g;
+        tmp[dstIdx + 2] = b;
+        tmp[dstIdx + 3] = a;
+      }
+    }
+
+    // Pasada vertical: dstW x srcH -> dstW x dstH
+    const out = new Uint8ClampedArray(dstW * dstH * 4);
+    const scaleY = srcH / dstH;
+    const supportY = Math.max(3, 3 * scaleY);
+    const invScaleY = scaleY > 1 ? 1 / scaleY : 1;
+
+    for (let y = 0; y < dstH; y++) {
+      const center = (y + 0.5) * scaleY - 0.5;
+      const top = Math.max(0, Math.floor(center - supportY));
+      const bottom = Math.min(srcH - 1, Math.ceil(center + supportY));
+      const weights = [];
+      let wSum = 0;
+      for (let j = top; j <= bottom; j++) {
+        const w = lanczos3((j - center) * invScaleY);
+        weights.push(w);
+        wSum += w;
+      }
+      const invWSum = wSum !== 0 ? 1 / wSum : 1;
+
+      for (let x = 0; x < dstW; x++) {
+        let r = 0, g = 0, b = 0, a = 0;
+        for (let j = top, k = 0; j <= bottom; j++, k++) {
+          const wt = weights[k] * invWSum;
+          const idx = (j * dstW + x) * 4;
+          r += tmp[idx] * wt;
+          g += tmp[idx + 1] * wt;
+          b += tmp[idx + 2] * wt;
+          a += tmp[idx + 3] * wt;
+        }
+        const dstIdx = (y * dstW + x) * 4;
+        const clampedA = Math.max(0, Math.min(255, a));
+        if (clampedA < 128) {
+          out[dstIdx] = 0;
+          out[dstIdx + 1] = 0;
+          out[dstIdx + 2] = 255;
+          out[dstIdx + 3] = 0;
+        } else {
+          // Des-premultiplicar para recuperar color real del borde
+          const invA = 255 / clampedA;
+          out[dstIdx] = Math.max(0, Math.min(255, Math.round(r * invA)));
+          out[dstIdx + 1] = Math.max(0, Math.min(255, Math.round(g * invA)));
+          out[dstIdx + 2] = Math.max(0, Math.min(255, Math.round(b * invA)));
+          out[dstIdx + 3] = 255;
+        }
+      }
+    }
+
+    // Realce de nitidez suave (Unsharp Mask 3x3 solo en píxeles opacos)
+    if (applySharpen) {
+      const copy = new Uint8ClampedArray(out);
+      const amount = 0.28;
+      for (let y = 1; y < dstH - 1; y++) {
+        for (let x = 1; x < dstW - 1; x++) {
+          const idx = (y * dstW + x) * 4;
+          if (copy[idx + 3] < 128) continue;
+          let rSum = 0, gSum = 0, bSum = 0, count = 0;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              if (dx === 0 && dy === 0) continue;
+              const nIdx = ((y + dy) * dstW + (x + dx)) * 4;
+              if (copy[nIdx + 3] < 128) continue;
+              rSum += copy[nIdx];
+              gSum += copy[nIdx + 1];
+              bSum += copy[nIdx + 2];
+              count++;
+            }
+          }
+          if (count > 0) {
+            const avgR = rSum / count;
+            const avgG = gSum / count;
+            const avgB = bSum / count;
+            out[idx] = Math.max(0, Math.min(255, Math.round(copy[idx] + (copy[idx] - avgR) * amount)));
+            out[idx + 1] = Math.max(0, Math.min(255, Math.round(copy[idx + 1] + (copy[idx + 1] - avgG) * amount)));
+            out[idx + 2] = Math.max(0, Math.min(255, Math.round(copy[idx + 2] + (copy[idx + 2] - avgB) * amount)));
+          }
+        }
+      }
+    }
+
+    return out;
+  },
+
+  buildPerceptualPalette(rgbaPixels) {
+    // Recolectar píxeles opacos (hasta 255 colores; índice 255 es reservado para transparencia)
+    const opaqueColors = [];
+    for (let i = 0; i < rgbaPixels.length; i += 4) {
+      if (rgbaPixels[i + 3] < 128) continue;
+      opaqueColors.push([rgbaPixels[i], rgbaPixels[i + 1], rgbaPixels[i + 2]]);
+    }
+
+    if (opaqueColors.length === 0) {
+      const emptyPal = Array.from({ length: 256 }, () => [0, 0, 0]);
+      emptyPal[255] = [0, 0, 255];
+      return emptyPal;
+    }
+
+    // Median Cut ponderado perceptualmente (pesos R=2, G=4, B=3) hasta 255 cajas
+    const weights = [2, 4, 3];
+    const computeBoxStats = (pixels) => {
+      let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+      for (let i = 0; i < pixels.length; i++) {
+        const c = pixels[i];
+        if (c[0] < rMin) rMin = c[0]; if (c[0] > rMax) rMax = c[0];
+        if (c[1] < gMin) gMin = c[1]; if (c[1] > gMax) gMax = c[1];
+        if (c[2] < bMin) bMin = c[2]; if (c[2] > bMax) bMax = c[2];
+      }
+      const wr = (rMax - rMin) * weights[0];
+      const wg = (gMax - gMin) * weights[1];
+      const wb = (bMax - bMin) * weights[2];
+      let axis = 0;
+      let maxW = wr;
+      if (wg >= maxW) { axis = 1; maxW = wg; }
+      if (wb >= maxW) { axis = 2; maxW = wb; }
+      // Prioridad combinada: rango perceptual * peso de población
+      const priority = maxW * Math.pow(pixels.length, 0.35);
+      return { pixels, axis, maxW, priority };
+    };
+
+    const boxes = [computeBoxStats(opaqueColors)];
+    while (boxes.length < 255) {
+      let splitIndex = -1;
+      let bestPriority = 0;
+      for (let i = 0; i < boxes.length; i++) {
+        const b = boxes[i];
+        if (b.pixels.length < 2 || b.maxW === 0) continue;
+        if (b.priority > bestPriority) {
+          bestPriority = b.priority;
+          splitIndex = i;
+        }
+      }
+      if (splitIndex === -1) break;
+
+      const box = boxes[splitIndex];
+      const axis = box.axis;
+      box.pixels.sort((a, b) => a[axis] - b[axis]);
+      const mid = Math.floor(box.pixels.length / 2);
+      const left = box.pixels.slice(0, mid);
+      const right = box.pixels.slice(mid);
+      boxes.splice(splitIndex, 1, computeBoxStats(left), computeBoxStats(right));
+    }
+
+    const palette = boxes.map(box => {
+      let rSum = 0, gSum = 0, bSum = 0;
+      const pts = box.pixels;
+      for (let i = 0; i < pts.length; i++) {
+        rSum += pts[i][0];
+        gSum += pts[i][1];
+        bSum += pts[i][2];
+      }
+      return [
+        Math.round(rSum / pts.length),
+        Math.round(gSum / pts.length),
+        Math.round(bSum / pts.length)
+      ];
+    });
+
+    const activeColors = palette.length;
+
+    // 2 iteraciones de refinamiento K-means perceptual sobre muestra de píxeles
+    const step = opaqueColors.length > 6000 ? 2 : 1;
+    for (let iter = 0; iter < 2; iter++) {
+      const sumsR = new Float64Array(activeColors);
+      const sumsG = new Float64Array(activeColors);
+      const sumsB = new Float64Array(activeColors);
+      const counts = new Uint32Array(activeColors);
+
+      for (let i = 0; i < opaqueColors.length; i += step) {
+        const c = opaqueColors[i];
+        const r = c[0], g = c[1], b = c[2];
+        let bestIdx = 0;
+        let minDist = Infinity;
+        for (let p = 0; p < activeColors; p++) {
+          const pc = palette[p];
+          const rMean = (r + pc[0]) * 0.5;
+          const dr = r - pc[0], dg = g - pc[1], db = b - pc[2];
+          const d = (2 + rMean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rMean) / 256) * db * db;
+          if (d < minDist) {
+            minDist = d;
+            bestIdx = p;
+          }
+        }
+        sumsR[bestIdx] += r;
+        sumsG[bestIdx] += g;
+        sumsB[bestIdx] += b;
+        counts[bestIdx]++;
+      }
+
+      for (let p = 0; p < activeColors; p++) {
+        if (counts[p] > 0) {
+          palette[p][0] = Math.round(sumsR[p] / counts[p]);
+          palette[p][1] = Math.round(sumsG[p] / counts[p]);
+          palette[p][2] = Math.round(sumsB[p] / counts[p]);
+        }
+      }
+    }
+
+    while (palette.length < 255) {
+      palette.push([0, 0, 0]);
+    }
+    // Índice 255 = azul puro (transparencia en GoldSrc WAD3)
+    palette.push([0, 0, 255]);
+    return palette;
+  },
+
+  mapPixelsToPalette(rgbaPixels, w, h, palette, useDithering) {
+    const indices = new Uint8Array(w * h);
+    const findClosest = (r, g, b) => {
+      let minDist = Infinity;
+      let best = 0;
+      for (let i = 0; i < 255; i++) {
+        const p = palette[i];
+        const rMean = (r + p[0]) * 0.5;
+        const dr = r - p[0], dg = g - p[1], db = b - p[2];
+        const d = (2 + rMean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rMean) / 256) * db * db;
+        if (d < minDist) {
+          minDist = d;
+          best = i;
+          if (d === 0) break;
+        }
+      }
+      return best;
+    };
+
+    if (!useDithering) {
+      for (let i = 0, px = 0; i < rgbaPixels.length; i += 4, px++) {
+        if (rgbaPixels[i + 3] < 128) {
+          indices[px] = 255;
+        } else {
+          indices[px] = findClosest(rgbaPixels[i], rgbaPixels[i + 1], rgbaPixels[i + 2]);
+        }
+      }
+      return indices;
+    }
+
+    // Dithering Floyd-Steinberg (fuerza 0.85) respetando píxeles transparentes
+    const buf = new Float32Array(w * h * 3);
+    const opaque = new Uint8Array(w * h);
+    for (let i = 0, px = 0; i < rgbaPixels.length; i += 4, px++) {
+      if (rgbaPixels[i + 3] >= 128) {
+        opaque[px] = 1;
+        buf[px * 3] = rgbaPixels[i];
+        buf[px * 3 + 1] = rgbaPixels[i + 1];
+        buf[px * 3 + 2] = rgbaPixels[i + 2];
+      }
+    }
+
+    const strength = 0.85;
+    const distribute = (nx, ny, er, eg, eb, factor) => {
+      if (nx < 0 || nx >= w || ny < 0 || ny >= h) return;
+      const nPx = ny * w + nx;
+      if (!opaque[nPx]) return;
+      const f = factor * strength;
+      const off = nPx * 3;
+      buf[off] = Math.max(0, Math.min(255, buf[off] + er * f));
+      buf[off + 1] = Math.max(0, Math.min(255, buf[off + 1] + eg * f));
+      buf[off + 2] = Math.max(0, Math.min(255, buf[off + 2] + eb * f));
+    };
+
+    for (let y = 0; y < h; y++) {
+      // Escaneo serpentino (alterna dirección) para evitar artefactos diagonales
+      const leftToRight = (y & 1) === 0;
+      const xStart = leftToRight ? 0 : w - 1;
+      const xEnd = leftToRight ? w : -1;
+      const xStep = leftToRight ? 1 : -1;
+
+      for (let x = xStart; x !== xEnd; x += xStep) {
+        const px = y * w + x;
+        if (!opaque[px]) {
+          indices[px] = 255;
+          continue;
+        }
+        const off = px * 3;
+        const oldR = buf[off], oldG = buf[off + 1], oldB = buf[off + 2];
+        const idx = findClosest(oldR, oldG, oldB);
+        indices[px] = idx;
+
+        const pal = palette[idx];
+        const er = oldR - pal[0];
+        const eg = oldG - pal[1];
+        const eb = oldB - pal[2];
+
+        distribute(x + xStep, y, er, eg, eb, 7 / 16);
+        distribute(x - xStep, y + 1, er, eg, eb, 3 / 16);
+        distribute(x, y + 1, er, eg, eb, 5 / 16);
+        distribute(x + xStep, y + 1, er, eg, eb, 1 / 16);
+      }
+    }
+
+    return indices;
+  },
+
+  renderIndexedSprayPreview(w, h, palette, mip0Indices) {
+    const canvas = document.getElementById('spray-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    canvas.width = w;
+    canvas.height = h;
+    const imgData = ctx.createImageData(w, h);
+    const out = imgData.data;
+
+    for (let i = 0; i < mip0Indices.length; i++) {
+      const idx = mip0Indices[i];
+      const off = i * 4;
+      if (idx === 255) {
+        out[off] = 0;
+        out[off + 1] = 0;
+        out[off + 2] = 0;
+        out[off + 3] = 0;
+      } else {
+        const c = palette[idx];
+        out[off] = c[0];
+        out[off + 1] = c[1];
+        out[off + 2] = c[2];
+        out[off + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  },
+
   drawSprayToCanvas(imgSrc) {
     const canvas = document.getElementById('spray-canvas');
     if (!canvas) return;
@@ -2275,26 +2733,13 @@ const APP = {
     if (imgSrc) {
       const img = new Image();
       img.onload = () => {
-        let w = img.width;
-        let h = img.height;
-        const maxPixels = 12288;
-        let scale = Math.sqrt(maxPixels / (w * h));
-        if (scale < 1) {
-          w = Math.floor(w * scale);
-          h = Math.floor(h * scale);
-        }
-        w = Math.max(16, Math.round(w / 16) * 16);
-        h = Math.max(16, Math.round(h / 16) * 16);
-        while (w * h > maxPixels) {
-          if (w > h) w -= 16;
-          else h -= 16;
-        }
-        
+        const maxPixels = parseInt(document.getElementById('spray-max-pixels')?.value || '14336', 10);
+        const { w, h } = this.computeOptimalSpraySize(img.width, img.height, maxPixels);
         canvas.width = w;
         canvas.height = h;
         ctx.clearRect(0, 0, w, h);
-        
-        ctx.imageSmoothingEnabled = false;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, w, h);
       };
       img.src = imgSrc;
@@ -2342,47 +2787,43 @@ const APP = {
     
     const reader = new FileReader();
     reader.onload = (e) => {
-      this.drawSprayToCanvas(e.target.result);
-      
       const img = new Image();
       img.onload = () => {
-        let w = img.width;
-        let h = img.height;
-        const maxPixels = 12288;
-        let scale = Math.sqrt(maxPixels / (w * h));
-        if (scale < 1) {
-          w = Math.floor(w * scale);
-          h = Math.floor(h * scale);
-        }
-        w = Math.max(16, Math.round(w / 16) * 16);
-        h = Math.max(16, Math.round(h / 16) * 16);
-        while (w * h > maxPixels) {
-          if (w > h) w -= 16;
-          else h -= 16;
-        }
+        const maxPixels = parseInt(document.getElementById('spray-max-pixels')?.value || '14336', 10);
+        const { w, h } = this.computeOptimalSpraySize(img.width, img.height, maxPixels);
         
         if (dimsVal) dimsVal.textContent = `${w} x ${h} px`;
-        if (pixelsVal) pixelsVal.textContent = `${w * h} px`;
+        if (pixelsVal) pixelsVal.textContent = `${(w * h).toLocaleString('es-AR')} / ${maxPixels.toLocaleString('es-AR')} px`;
         
         const isPointResample = document.getElementById('point-resample')?.checked || false;
+        const useDithering = document.getElementById('spray-dither') ? document.getElementById('spray-dither').checked : true;
+        const useSharpen = document.getElementById('spray-sharpen') ? document.getElementById('spray-sharpen').checked : true;
         
         try {
           if (statusBox && statusText) {
             statusBox.className = 'conversion-status-box';
             statusBox.classList.remove('hidden');
-            statusText.textContent = `Procesando ${file.name}...`;
+            statusText.textContent = `Procesando ${file.name} (${w}×${h})...`;
           }
           
-          this.convertImageToWad(img, w, h, isPointResample, (wadArrayBuffer) => {
+          this.convertImageToWad(img, w, h, {
+            usePointResample: isPointResample,
+            useDithering: useDithering && !isPointResample,
+            useSharpen: useSharpen && !isPointResample
+          }, (wadArrayBuffer, previewData) => {
             this.wadBuffer = wadArrayBuffer;
+            if (previewData) {
+              this.renderIndexedSprayPreview(w, h, previewData.palette, previewData.mip0Indices);
+            }
             if (downloadWadBtn) downloadWadBtn.disabled = false;
             
+            const kb = (wadArrayBuffer.byteLength / 1024).toFixed(1);
             if (statusBox && statusText) {
               statusBox.className = 'conversion-status-box';
-              statusText.textContent = `✓ Conversión exitosa (${file.name})`;
+              statusText.textContent = `Listo: ${w}×${h} px · ${kb} KB (${file.name})`;
             }
-            if (compatVal) compatVal.textContent = '✓ Válido (GoldSrc WAD3)';
-            showToast('Imagen cargada y procesada', 'success');
+            if (compatVal) compatVal.textContent = `✓ Válido (WAD3 · ${kb} KB)`;
+            showToast(`Spray optimizado (${w}×${h} px)`, 'success');
           });
         } catch (err) {
           console.error(err);
@@ -2399,156 +2840,65 @@ const APP = {
     reader.readAsDataURL(file);
   },
 
-  convertImageToWad(img, w, h, usePointResample, callback) {
-    const canvases = [];
-    const ctxs = [];
+  convertImageToWad(img, w, h, options, callback) {
+    const opts = typeof options === 'boolean'
+      ? { usePointResample: options, useDithering: !options, useSharpen: !options }
+      : options;
+
     const sizes = [
       { w, h },
-      { w: w/2, h: h/2 },
-      { w: w/4, h: h/4 },
-      { w: w/8, h: h/8 }
+      { w: w / 2, h: h / 2 },
+      { w: w / 4, h: h / 4 },
+      { w: w / 8, h: h / 8 }
     ];
-    
-    for (let m = 0; m < 4; m++) {
-      const c = document.createElement('canvas');
-      c.width = sizes[m].w;
-      c.height = sizes[m].h;
-      const ctx = c.getContext('2d');
-      if (usePointResample) {
-        ctx.imageSmoothingEnabled = false;
-      }
-      ctx.drawImage(img, 0, 0, sizes[m].w, sizes[m].h);
-      canvases.push(c);
-      ctxs.push(ctx);
-    }
-    
-    const mip0ImgData = ctxs[0].getImageData(0, 0, w, h);
-    const mip0Pixels = mip0ImgData.data;
-    
-    const colors = [];
-    for (let i = 0; i < mip0Pixels.length; i += 4) {
-      if (mip0Pixels[i+3] < 128) continue;
-      colors.push([mip0Pixels[i], mip0Pixels[i+1], mip0Pixels[i+2]]);
-    }
-    
-    let palette = [];
-    if (colors.length === 0) {
-      palette = Array(256).fill([0, 0, 0]);
-    } else {
-      let boxes = [colors];
-      while (boxes.length < 256) {
-        let splitIndex = -1;
-        let maxRange = -1;
-        for (let i = 0; i < boxes.length; i++) {
-          if (boxes[i].length < 2) continue;
-          let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
-          for (let c of boxes[i]) {
-            if (c[0] < rMin) rMin = c[0]; if (c[0] > rMax) rMax = c[0];
-            if (c[1] < gMin) gMin = c[1]; if (c[1] > gMax) gMax = c[1];
-            if (c[2] < bMin) bMin = c[2]; if (c[2] > bMax) bMax = c[2];
-          }
-          let rRange = rMax - rMin, gRange = gMax - gMin, bRange = bMax - bMin;
-          let range = Math.max(rRange, gRange, bRange);
-          if (range > maxRange) {
-            maxRange = range;
-            splitIndex = i;
-          }
-        }
-        if (splitIndex === -1) break;
-        
-        let box = boxes[splitIndex];
-        let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
-        for (let c of box) {
-          if (c[0] < rMin) rMin = c[0]; if (c[0] > rMax) rMax = c[0];
-          if (c[1] < gMin) gMin = c[1]; if (c[1] > gMax) gMax = c[1];
-          if (c[2] < bMin) bMin = c[2]; if (c[2] > bMax) bMax = c[2];
-        }
-        let rRange = rMax - rMin, gRange = gMax - gMin, bRange = bMax - bMin;
-        let axis = 0;
-        if (gRange >= rRange && gRange >= bRange) axis = 1;
-        else if (bRange >= rRange && bRange >= gRange) axis = 2;
-        
-        box.sort((a, b) => a[axis] - b[axis]);
-        let mid = Math.floor(box.length / 2);
-        boxes.splice(splitIndex, 1, box.slice(0, mid), box.slice(mid));
-      }
-      
-      palette = boxes.map(box => {
-        let rSum = 0, gSum = 0, bSum = 0;
-        for (let c of box) {
-          rSum += c[0]; gSum += c[1]; bSum += c[2];
-        }
-        return [Math.round(rSum / box.length), Math.round(gSum / box.length), Math.round(bSum / box.length)];
-      });
-      
-      while (palette.length < 256) {
-        palette.push([0, 0, 0]);
-      }
-    }
-    
-    palette[255] = [0, 0, 255];
-    
-    const findClosestIndex = (color) => {
-      let minDistance = Infinity;
-      let index = 0;
-      for (let i = 0; i < 255; i++) {
-        let p = palette[i];
-        let d = (color[0]-p[0])**2 + (color[1]-p[1])**2 + (color[2]-p[2])**2;
-        if (d < minDistance) {
-          minDistance = d;
-          index = i;
-        }
-      }
-      return index;
-    };
-    
+
+    // Mip 0 con Lanczos3 + Unsharp Mask opcional
+    const mip0Rgba = this.resizeImageLanczos3(img, w, h, opts.usePointResample, opts.useSharpen);
+    const palette = this.buildPerceptualPalette(mip0Rgba);
+
     const mipsIndices = [];
-    for (let m = 0; m < 4; m++) {
-      const wMip = sizes[m].w;
-      const hMip = sizes[m].h;
-      const imgData = ctxs[m].getImageData(0, 0, wMip, hMip);
-      const pixels = imgData.data;
-      const indices = new Uint8Array(wMip * hMip);
-      
-      for (let i = 0; i < pixels.length; i += 4) {
-        if (pixels[i+3] < 128) {
-          indices[i/4] = 255;
-        } else {
-          indices[i/4] = findClosestIndex([pixels[i], pixels[i+1], pixels[i+2]]);
-        }
-      }
-      mipsIndices.push(indices);
+    mipsIndices.push(this.mapPixelsToPalette(mip0Rgba, w, h, palette, opts.useDithering));
+
+    // Mips 1..3 generados con Lanczos3/Point y mapeados a la misma paleta
+    for (let m = 1; m < 4; m++) {
+      const mw = sizes[m].w;
+      const mh = sizes[m].h;
+      const mipRgba = this.resizeImageLanczos3(img, mw, mh, opts.usePointResample, false);
+      mipsIndices.push(this.mapPixelsToPalette(mipRgba, mw, mh, palette, false));
     }
-    
+
     const mip0Size = w * h;
-    const mip1Size = (w/2) * (h/2);
-    const mip2Size = (w/4) * (h/4);
-    const mip3Size = (w/8) * (h/8);
-    
-    const textureDataSize = 16 + 4 + 4 + 16 + mip0Size + mip1Size + mip2Size + mip3Size + 2 + 768;
-    const totalBufferSize = 12 + textureDataSize + 32;
-    
+    const mip1Size = (w / 2) * (h / 2);
+    const mip2Size = (w / 4) * (h / 4);
+    const mip3Size = (w / 8) * (h / 8);
+
+    const textureDataSize = 40 + mip0Size + mip1Size + mip2Size + mip3Size + 2 + 768;
+    const paddingSize = (4 - (textureDataSize % 4)) % 4;
+    const alignedTextureSize = textureDataSize + paddingSize;
+    const totalBufferSize = 12 + alignedTextureSize + 32;
+
     const buffer = new ArrayBuffer(totalBufferSize);
     const view = new DataView(buffer);
     const u8 = new Uint8Array(buffer);
-    
-    view.setUint8(0, 0x57);
-    view.setUint8(1, 0x41);
-    view.setUint8(2, 0x44);
-    view.setUint8(3, 0x33);
-    view.setUint32(4, 1, true);
-    view.setUint32(8, 12 + textureDataSize, true);
-    
+
+    // WAD3 Header
+    view.setUint8(0, 0x57); // W
+    view.setUint8(1, 0x41); // A
+    view.setUint8(2, 0x44); // D
+    view.setUint8(3, 0x33); // 3
+    view.setUint32(4, 1, true); // numlumps
+    view.setUint32(8, 12 + alignedTextureSize, true); // infotableofs
+
     let offset = 12;
-    const name = "{logo";
+    const name = "{LOGO";
     for (let i = 0; i < 16; i++) {
       view.setUint8(offset + i, i < name.length ? name.charCodeAt(i) : 0);
     }
     offset += 16;
-    
+
     view.setUint32(offset, w, true); offset += 4;
     view.setUint32(offset, h, true); offset += 4;
-    
+
     const mip0Offset = 40;
     const mip1Offset = mip0Offset + mip0Size;
     const mip2Offset = mip1Offset + mip1Size;
@@ -2558,33 +2908,35 @@ const APP = {
     view.setUint32(offset + 8, mip2Offset, true);
     view.setUint32(offset + 12, mip3Offset, true);
     offset += 16;
-    
+
     u8.set(mipsIndices[0], offset); offset += mip0Size;
     u8.set(mipsIndices[1], offset); offset += mip1Size;
     u8.set(mipsIndices[2], offset); offset += mip2Size;
     u8.set(mipsIndices[3], offset); offset += mip3Size;
-    
+
+    // Cantidad de colores en paleta (256)
     view.setUint16(offset, 256, true); offset += 2;
-    
+
     for (let i = 0; i < 256; i++) {
       const color = palette[i];
-      u8[offset + i*3 + 0] = color[0];
-      u8[offset + i*3 + 1] = color[1];
-      u8[offset + i*3 + 2] = color[2];
+      u8[offset + i * 3 + 0] = color[0];
+      u8[offset + i * 3 + 1] = color[1];
+      u8[offset + i * 3 + 2] = color[2];
     }
-    offset += 768;
-    
+    offset += 768 + paddingSize;
+
+    // Directory Entry (32 bytes)
     view.setUint32(offset, 12, true);
     view.setUint32(offset + 4, textureDataSize, true);
     view.setUint32(offset + 8, textureDataSize, true);
-    view.setUint8(offset + 12, 0x43);
-    view.setUint8(offset + 13, 0);
+    view.setUint8(offset + 12, 0x43); // MIPTEX
+    view.setUint8(offset + 13, 0);    // sin compresión
     view.setUint16(offset + 14, 0, true);
     for (let i = 0; i < 16; i++) {
       view.setUint8(offset + 16 + i, i < name.length ? name.charCodeAt(i) : 0);
     }
-    
-    callback(buffer);
+
+    callback(buffer, { palette, mip0Indices: mipsIndices[0] });
   },
 
   downloadWadFile() {

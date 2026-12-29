@@ -195,5 +195,25 @@ Web para la comunidad de Counter-Strike 1.6 con:
     evitando futuras publicaciones incompletas.
   - Publicados a `origin/main` todos los archivos faltantes (`css/`, `js/perfil/`,
     `chat/`, `style.css`, `admin.html`, `server.js` y documentación).
+- (19 dic 2026) - **Portfolio profesional LuvIA GG (`index.html`, `css/`, `js/perfil/`, SEO y OG)**:
+  - **Rediseño Bento/Editorial responsive** (`css/layout.css`, `css/components.css`, `index.html`):
+    - Ancho de escritorio ampliado a `1040px` con navegación fija en la barra superior (`#desktop-nav`, ocultando `#chipnav` en escritorio), barra de progreso de lectura en CSS puro (`animation-timeline: scroll()`) y grilla sutil sobre la aurora neón.
+    - **Hero asimétrico** (`js/perfil/modules/hero.js`): copy profesional a la izquierda + avatar con anillo neón y métricas reales verificables (2×2) a la derecha.
+    - **Catálogo de proyectos filtrable** (`js/perfil/modules/projects.js`, `js/perfil/portfolio.js`): filtros por categoría con View Transitions nativas, badges de stack técnico y ocultamiento automático de apps `LOCAL` (`127.0.0.1`) cuando el sitio corre fuera de `localhost`.
+    - **Nuevas secciones** (`js/perfil/modules/portfolioSections.js`): **Especialidades** (3 tarjetas) y **Contacto directo** (Discord, botón directo al chat en vivo e Instagram, sin exponer correo personal) en 2 columnas junto a *Sobre mí*.
+    - Limpieza de contenido en `js/perfil/config.js` (se quitó el Rickroll de OnlyFans y se profesionalizó el copy manteniendo compatibilidad total con `admin.html` y `server.js`).
+  - **SEO, OG y 404 profesional**:
+    - Corregidos `canonical` y `og:url` a `https://luviagg.github.io/`, agregado JSON-LD (`Person` + `WebSite`), `robots.txt` (bloqueando `/admin.html`), `sitemap.xml` y `404.html` real con estética neón (sin redirect JS).
+    - Creado `scripts/generate-og.mjs` y generada la placa social real `img/og-1200x630.png` (`1200×630`).
+    - Sumados `robots.txt` y `sitemap.xml` a `FULL_PUBLISH_PATHS` en `server.js`.
+  - **Verificación:** backup en `%TEMP%\luvia-pro-backup-20261219-022811`, `node --check server.js` OK, `admin.html` scripts OK, endpoints `GET /api/get-site`, `/robots.txt`, `/sitemap.xml`, `/img/og-1200x630.png` y `/404.html` en HTTP 200 sobre servidor temporal (`PORT=3988`), y verificación visual en navegador (1280×800 y 390×844 sin desborde horizontal ni errores de consola, filtros y cambio de acento probados). Pendiente: publicar cambios cuando el dueño lo indique.
+- (29 dic 2026) - **Generador de Grafitis CS 1.6 mejorado (calidad HD + 14,336 px)** (`js/app.js`, `app/cscfgbuilder/index.html`):
+  - Límite subido de `12,288 px` al máximo real de GoldSrc (**`14,336 px`**, ej. `112×128`, `112×112`, `224×64`), con selector para alternar al modo clásico (`12,288 px`).
+  - Nuevo buscador de dimensiones óptimas (`computeOptimalSpraySize`) sobre toda la grilla de múltiplos de 16 (`16..256`), evitando deformar imágenes cuadradas o panorámicas.
+  - Redimensionado con filtro **Lanczos3** en RGBA premultiplicado (evita halos oscuros en bordes transparentes) + opción de realce de nitidez (*Unsharp Mask*).
+  - Cuantización perceptual de **255 colores** + índice 255 transparente (`0,0,255`) con Median Cut ponderado + refinamiento K-means + **dithering Floyd-Steinberg serpentino** (con toggles de Dithering, Nitidez HD y Pixel Art).
+  - Vista previa real en `#spray-canvas` mostrando el resultado indexado exacto (paleta final + dithering + transparencia) y nombre de lump WAD3 corregido a `"{LOGO"`.
+  - **Verificación:** `node --check js/app.js` OK, tests unitarios de dimensiones/paleta/dithering OK, y prueba completa en navegador en `http://localhost:3333/app/cscfgbuilder/` subiendo PNG 256×256 con transparencia (`112×112 px`, `12,544 px`, `17.1 KB`, sin errores de consola).
+
 
 

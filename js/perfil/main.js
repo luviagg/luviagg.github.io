@@ -2,12 +2,13 @@
    MAIN — punto de entrada: monta los módulos del perfil
    ========================================================= */
 
-import { profile, socials, projects } from "./config.js";
+import { profile, socials } from "./config.js";
 import { esc } from "./modules/helpers.js";
 import { renderHero } from "./modules/hero.js";
 import { renderLinks } from "./modules/links.js";
 import { renderProjects } from "./modules/projects.js";
 import { renderAbout } from "./modules/about.js";
+import { renderCapabilities, renderContact } from "./modules/portfolioSections.js";
 import { initTheme } from "./modules/theme.js";
 import { initShare } from "./modules/share.js";
 import { initNav } from "./modules/nav.js";
@@ -26,14 +27,22 @@ function boot() {
   }
 
   renderHero($("#hero-mount"));
+  const visibleProjectsCount = renderProjects($("#apps-mount"), $("#apps-filters"));
+  renderCapabilities($("#caps-mount"));
   renderLinks($("#links-mount"));
-  renderProjects($("#apps-mount"));
   renderAbout($("#about-text"), $("#facts-mount"));
+  renderContact($("#contact-mount"), notify);
 
-  $("#links-count").textContent = String(socials.length).padStart(2, "0");
-  $("#apps-count").textContent = String(projects.length).padStart(2, "0");
-  $("#foot-line").textContent =
-    `LuvIA 2 · © ${new Date().getFullYear()} ${profile.first} ${profile.last}`;
+  const linksCount = $("#links-count");
+  if (linksCount) linksCount.textContent = String(socials.length).padStart(2, "0");
+
+  const appsCount = $("#apps-count");
+  if (appsCount) appsCount.textContent = String(visibleProjectsCount).padStart(2, "0");
+
+  const footLine = $("#foot-line");
+  if (footLine) {
+    footLine.textContent = `© ${new Date().getFullYear()} ${profile.first} ${profile.last} · Productora Digital & Herramientas Web`;
+  }
 
   initTheme($("#accent-btn"), notify);
   initShare($("#share-btn"), notify);

@@ -1,17 +1,96 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-accent="pink">
 <head>
   <meta charset="UTF-8">
-  <title>Redireccionando...</title>
-  <script>
-    if (window.location.pathname.includes('admin')) {
-      window.location.replace("/admin.html");
-    } else {
-      window.location.replace("/");
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>404 · Página no encontrada · Luvia GG</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#07090f">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/webp" href="/img/1.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <style>
+    body {
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
     }
-  </script>
+    .notfound {
+      width: 100%;
+      max-width: 540px;
+      padding: 36px 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .notfound__code {
+      font-size: clamp(3.5rem, 14vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      background: linear-gradient(92deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .notfound__title {
+      margin-top: 12px;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+    .notfound__desc {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .notfound__actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .notfound__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: var(--r-pill);
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1px solid var(--line-strong);
+      background: rgb(255 255 255 / 0.04);
+      transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .notfound__btn--primary {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06080d;
+    }
+    .notfound__btn:hover {
+      transform: translateY(-2px);
+      border-color: rgb(var(--accent-rgb) / 0.5);
+    }
+  </style>
 </head>
 <body>
-  <p>Redireccionando al inicio...</p>
+  <main class="notfound">
+    <p class="notfound__code">404</p>
+    <h1 class="notfound__title">Esta ruta no existe</h1>
+    <p class="notfound__desc">El enlace puede haber cambiado o estar mal escrito. Podés volver al portfolio o abrir alguna de las herramientas.</p>
+    <div class="notfound__actions">
+      <a class="notfound__btn notfound__btn--primary" href="/">Ir al inicio</a>
+      <a class="notfound__btn" href="/app/cscfgbuilder/">CFG Builder</a>
+      <a class="notfound__btn" href="/tools/audio-trimmer/">Audio Trimmer</a>
+      <a class="notfound__btn" href="/tools/gif-generator/">GIF Maker</a>
+    </div>
+  </main>
 </body>
 </html>

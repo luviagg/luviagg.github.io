@@ -278,18 +278,53 @@
             
             <div class="graffiti-body">
               <div id="graffiti-converter-body">
-                <div class="graffiti-options-row">
-                <div class="checkbox-option-wrap" style="margin-bottom: 16px;">
-                  <label class="checkbox-label" style="cursor:pointer; display:flex; align-items:center; gap:8px;">
-                    <input type="checkbox" id="point-resample" class="cfg-checkbox">
-                    <span class="custom-checkbox"></span>
+                <div class="graffiti-options-row" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+                  <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:8px; padding:10px 12px;">
                     <div>
-                      <div class="checkbox-text-main" style="font-weight:700; color:var(--text-1); font-size:12px;">Muestreo por Puntos (Pixel Art)</div>
-                      <div class="checkbox-desc" style="font-size:10px; color:var(--text-3);">Mantiene los bordes nítidos de imágenes pixel-art. No usar para fotos.</div>
+                      <div style="font-weight:700; color:var(--text-1); font-size:12px;">Límite de Resolución (GoldSrc)</div>
+                      <div style="font-size:10px; color:var(--text-3);">14,336 px es el máximo real de CS 1.6 (ej. 112×128, 112×112, 224×64).</div>
                     </div>
-                  </label>
+                    <select id="spray-max-pixels" class="cfg-select" style="min-width:190px; font-size:11px; padding:6px 10px; background:rgba(0,0,0,0.35); color:var(--text-1); border:1px solid var(--border); border-radius:6px;">
+                      <option value="14336" selected>Máximo CS 1.6 (14,336 px)</option>
+                      <option value="12288">Clásico compatible (12,288 px)</option>
+                    </select>
+                  </div>
+
+                  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px;">
+                    <div class="checkbox-option-wrap">
+                      <label class="checkbox-label" style="cursor:pointer; display:flex; align-items:center; gap:8px;">
+                        <input type="checkbox" id="spray-dither" class="cfg-checkbox" checked>
+                        <span class="custom-checkbox"></span>
+                        <div>
+                          <div class="checkbox-text-main" style="font-weight:700; color:var(--text-1); font-size:12px;">Difuminado de Color (Dithering)</div>
+                          <div class="checkbox-desc" style="font-size:10px; color:var(--text-3);">Suaviza degradados y fotos en 255 colores (Floyd-Steinberg).</div>
+                        </div>
+                      </label>
+                    </div>
+
+                    <div class="checkbox-option-wrap">
+                      <label class="checkbox-label" style="cursor:pointer; display:flex; align-items:center; gap:8px;">
+                        <input type="checkbox" id="spray-sharpen" class="cfg-checkbox" checked>
+                        <span class="custom-checkbox"></span>
+                        <div>
+                          <div class="checkbox-text-main" style="font-weight:700; color:var(--text-1); font-size:12px;">Nitidez HD (Lanczos3 + Sharpen)</div>
+                          <div class="checkbox-desc" style="font-size:10px; color:var(--text-3);">Reduce el borroneo al achicar imágenes grandes.</div>
+                        </div>
+                      </label>
+                    </div>
+
+                    <div class="checkbox-option-wrap">
+                      <label class="checkbox-label" style="cursor:pointer; display:flex; align-items:center; gap:8px;">
+                        <input type="checkbox" id="point-resample" class="cfg-checkbox">
+                        <span class="custom-checkbox"></span>
+                        <div>
+                          <div class="checkbox-text-main" style="font-weight:700; color:var(--text-1); font-size:12px;">Muestreo por Puntos (Pixel Art)</div>
+                          <div class="checkbox-desc" style="font-size:10px; color:var(--text-3);">Sin suavizado ni dithering. Solo para pixel-art.</div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
                 </div>
-              </div>
               
               <div class="drag-drop-area" id="spray-drop-area">
                 <div class="drag-drop-icon">🎨</div>
@@ -322,23 +357,23 @@
                       <span>⚠️</span> Límites del Motor GoldSrc (HL / Sven / CS 1.6)
                     </h4>
                     <p style="font-size: 11px; color: var(--text-2); line-height: 1.5; margin: 0;">
-                      El motor gráfico tiene un límite estricto de <strong>12,288 píxeles en total</strong> para grafitis customizados. Además, tanto el ancho como el alto <strong>deben ser múltiplos de 16</strong>. Nuestra herramienta reduce la escala y ajusta el tamaño automáticamente de forma inteligente.
+                      El motor gráfico tiene un límite real de <strong>14,336 píxeles en total</strong> para grafitis customizados (con un modo clásico de 12,288 px). Además, tanto el ancho como el alto <strong>deben ser múltiplos de 16</strong> y usar paleta indexada de 255 colores + transparencia. Nuestra herramienta calcula la combinación óptima con filtro Lanczos3 y dithering perceptual.
                     </p>
                   </div>
 
                   <!-- Card 2: Optimal resolutions -->
                   <div class="info-card" style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 8px; padding: 16px;">
                     <h4 style="font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-                      <span>📐</span> Resoluciones Recomendadas (Proporción 1:1 y 4:3)
+                      <span>📐</span> Resoluciones Óptimas (Hasta 14,336 px)
                     </h4>
                     <p style="font-size: 11px; color: var(--text-2); line-height: 1.5; margin-bottom: 8px;">
-                      Para evitar estiramientos o distorsiones visuales en el juego, te recomendamos subir imágenes cuadradas o con proporciones estándar y usar resoluciones como:
+                      El generador busca automáticamente la combinación de múltiplos de 16 que mejor respeta tu imagen aprovechando el máximo de píxeles:
                     </p>
                     <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                      <span class="badge" style="font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.2); color: var(--accent);">96x96 (1:1 - Óptimo)</span>
-                      <span class="badge" style="font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text-2);">112x96 (Slightly wide)</span>
-                      <span class="badge" style="font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text-2);">128x96 (Max ancho)</span>
-                      <span class="badge" style="font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text-2);">64x64 (Crispy Pixel-Art)</span>
+                      <span class="badge" style="font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(0, 255, 136, 0.1); border: 1px solid rgba(0, 255, 136, 0.2); color: var(--accent);">112×128 / 128×112 (14,336 px - Máx)</span>
+                      <span class="badge" style="font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text-2);">112×112 (1:1 Cuadrado HD)</span>
+                      <span class="badge" style="font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text-2);">224×64 (Panorámico gigante)</span>
+                      <span class="badge" style="font-size: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); color: var(--text-2);">160×80 (2:1 Ancho)</span>
                     </div>
                   </div>
 

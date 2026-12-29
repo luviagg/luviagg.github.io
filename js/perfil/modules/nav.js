@@ -1,35 +1,58 @@
 /* =========================================================
-   NAV — chips de sección con scroll-spy
+   NAV — chips móviles + navegación escritorio con scroll-spy
    ========================================================= */
 
 const SECTIONS = [
-  { href: "#redes", label: "Redes" },
   { href: "#proyectos", label: "Proyectos" },
-  { href: "#sobre", label: "Sobre mí" }
+  { href: "#servicios", label: "Especialidades" },
+  { href: "#redes", label: "Redes" },
+  { href: "#sobre", label: "Sobre mí" },
+  { href: "#contacto", label: "Contacto" }
 ];
 
 export function initNav() {
-  const nav = document.getElementById("chipnav");
-  if (!nav) return;
+  const chipNav = document.getElementById("chipnav");
+  const desktopNav = document.getElementById("desktop-nav");
 
-  nav.innerHTML = SECTIONS.map(
-    (section) => `<a class="chipnav__chip" href="${section.href}">${section.label}</a>`
-  ).join("");
+  if (chipNav) {
+    chipNav.innerHTML = SECTIONS.map(
+      (section) => `<a class="chipnav__chip" href="${section.href}">${section.label}</a>`
+    ).join("");
+  }
 
-  const chips = Array.from(nav.querySelectorAll(".chipnav__chip"));
-  const targets = chips
-    .map((chip) => document.querySelector(chip.getAttribute("href")))
-    .filter(Boolean);
+  if (desktopNav) {
+    desktopNav.innerHTML = SECTIONS.map(
+      (section) => `<a class="topbar-nav__link" href="${section.href}">${section.label}</a>`
+    ).join("");
+  }
 
-  const setActive = (chip) => {
-    chips.forEach((item) => item.classList.toggle("is-active", item === chip));
-    if (chip && nav.scrollWidth > nav.clientWidth) {
-      chip.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  const allLinks = Array.from(
+    document.querySelectorAll(".chipnav__chip, .topbar-nav__link")
+  );
+  const targets = SECTIONS.map((section) => document.querySelector(section.href)).filter(Boolean);
+
+  const setActiveHref = (href) => {
+    allLinks.forEach((item) => {
+      const active = item.getAttribute("href") === href;
+      item.classList.toggle("is-active", active);
+      if (active) {
+        item.setAttribute("aria-current", "true");
+      } else {
+        item.removeAttribute("aria-current");
+      }
+    });
+
+    if (chipNav && chipNav.scrollWidth > chipNav.clientWidth) {
+      const activeChip = chipNav.querySelector(`.chipnav__chip[href="${href}"]`);
+      if (activeChip) {
+        activeChip.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+      }
     }
   };
 
+  if (!targets.length) return;
   if (!("IntersectionObserver" in window)) {
-    setActive(chips[0]);
+    setActiveHref(`#${targets[0].id}`);
     return;
   }
 
@@ -37,11 +60,10 @@ export function initNav() {
     (entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        const chip = chips.find((item) => item.getAttribute("href") === `#${entry.target.id}`);
-        if (chip) setActive(chip);
+        setActiveHref(`#${entry.target.id}`);
       });
     },
-    { rootMargin: "-42% 0px -52% 0px", threshold: 0 }
+    { rootMargin: "-38% 0px -54% 0px", threshold: 0 }
   );
 
   targets.forEach((target) => observer.observe(target));
