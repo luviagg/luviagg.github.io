@@ -35,6 +35,7 @@ const PUBLISH_PATHS = [
 
 const FULL_PUBLISH_PATHS = [
   'index.html',
+  'sobre-mi.html',
   'clasica.html',
   'admin.html',
   'style.css',

@@ -3,11 +3,9 @@
    ========================================================= */
 
 const SECTIONS = [
-  { href: "#proyectos", label: "Proyectos" },
-  { href: "#servicios", label: "Especialidades" },
+  { href: "#proyectos", label: "Herramientas" },
   { href: "#redes", label: "Redes" },
-  { href: "#sobre", label: "Sobre mí" },
-  { href: "#contacto", label: "Contacto" }
+  { href: "sobre-mi.html", label: "Sobre mí" }
 ];
 
 export function initNav() {
@@ -29,7 +27,10 @@ export function initNav() {
   const allLinks = Array.from(
     document.querySelectorAll(".chipnav__chip, .topbar-nav__link")
   );
-  const targets = SECTIONS.map((section) => document.querySelector(section.href)).filter(Boolean);
+  const targets = SECTIONS
+    .filter((section) => section.href.startsWith("#"))
+    .map((section) => document.querySelector(section.href))
+    .filter(Boolean);
 
   const setActiveHref = (href) => {
     allLinks.forEach((item) => {

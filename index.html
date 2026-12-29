@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" data-accent="pink">
+<html lang="es" class="has-chat" data-accent="pink">
 <head>
   <meta charset="UTF-8">
+  <style>html,body{background:#07090f;color:#eef2f8}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Luvia GG · Productora Digital &amp; Herramientas Web</title>
-  <meta name="description" content="Portfolio oficial de Luvia GG: herramientas web interactivas, utilidades multimedia, apps para Counter-Strike 1.6 y producción digital.">
+  <title>Luvia GG · Herramientas CS 1.6 &amp; Redes</title>
+  <meta name="description" content="Herramientas web gratuitas para Counter-Strike 1.6, multimedia y redes oficiales de Luvia GG.">
   <meta name="theme-color" content="#07090f">
   <meta name="color-scheme" content="dark">
   <link rel="canonical" href="https://luviagg.github.io/">
@@ -14,19 +15,19 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Luvia GG">
   <meta property="og:url" content="https://luviagg.github.io/">
-  <meta property="og:title" content="Luvia GG · Productora Digital &amp; Herramientas Web">
-  <meta property="og:description" content="Portfolio oficial de Luvia GG: herramientas web interactivas, utilidades multimedia, apps para Counter-Strike 1.6 y producción digital.">
+  <meta property="og:title" content="Luvia GG · Herramientas CS 1.6 &amp; Redes">
+  <meta property="og:description" content="Herramientas web gratuitas para Counter-Strike 1.6, multimedia y redes oficiales de Luvia GG.">
   <meta property="og:image" content="https://luviagg.github.io/img/og-1200x630.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Luvia GG — Productora Digital y Herramientas Web">
+  <meta property="og:image:alt" content="Luvia GG — Herramientas CS 1.6 y Redes">
   <meta property="og:locale" content="es_AR">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@luvia_gg">
-  <meta name="twitter:title" content="Luvia GG · Productora Digital &amp; Herramientas Web">
-  <meta name="twitter:description" content="Portfolio oficial de Luvia GG: herramientas web interactivas, utilidades multimedia, apps para Counter-Strike 1.6 y producción digital.">
+  <meta name="twitter:title" content="Luvia GG · Herramientas CS 1.6 &amp; Redes">
+  <meta name="twitter:description" content="Herramientas web gratuitas para Counter-Strike 1.6, multimedia y redes oficiales de Luvia GG.">
   <meta name="twitter:image" content="https://luviagg.github.io/img/og-1200x630.png">
 
   <!-- Mobile -->
@@ -37,15 +38,21 @@
 
   <link rel="icon" type="image/webp" href="img/1.webp">
   <link rel="apple-touch-icon" href="img/1.webp">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600;700;800;900&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/chat.css">
+
+  <link rel="modulepreload" href="js/perfil/main.js">
+  <link rel="modulepreload" href="js/perfil/config.js">
+  <link rel="modulepreload" href="js/perfil/portfolio.js">
+  <link rel="modulepreload" href="js/perfil/modules/icons.js">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 
   <!-- Datos estructurados JSON-LD -->
   <script type="application/ld+json">
@@ -58,7 +65,6 @@
           "name": "Luvia GG",
           "url": "https://luviagg.github.io/",
           "image": "https://luviagg.github.io/img/1.webp",
-          "jobTitle": "Productora Digital y Desarrolladora de Herramientas Web",
           "sameAs": [
             "https://www.tiktok.com/@luvia.gg",
             "https://www.instagram.com/luvia.gg",
@@ -104,7 +110,11 @@
         <span>LUVIA<span class="brand__accent">GG</span></span>
       </a>
 
-      <nav class="topbar-nav" id="desktop-nav" aria-label="Navegación principal"></nav>
+      <nav class="topbar-nav" id="desktop-nav" aria-label="Navegación principal">
+        <a class="topbar-nav__link is-active" href="#proyectos" aria-current="true">Herramientas</a>
+        <a class="topbar-nav__link" href="#redes">Redes</a>
+        <a class="topbar-nav__link" href="sobre-mi.html">Sobre mí</a>
+      </nav>
 
       <div class="appbar__actions">
         <button id="upload-github-btn" class="icon-btn icon-btn--upload" type="button" hidden aria-label="Subir cambios a GitHub" title="Subir todo a GitHub (Admin)">
@@ -140,65 +150,43 @@
     <div id="hero-mount"></div>
 
     <!-- NAVEGACIÓN MÓVIL POR CHIPS -->
-    <nav class="chipnav" id="chipnav" aria-label="Secciones del perfil"></nav>
+    <nav class="chipnav" id="chipnav" aria-label="Secciones del perfil">
+      <a class="chipnav__chip is-active" href="#proyectos" aria-current="true">Herramientas</a>
+      <a class="chipnav__chip" href="#redes">Redes</a>
+      <a class="chipnav__chip" href="sobre-mi.html">Sobre mí</a>
+    </nav>
 
-    <!-- PROYECTOS DESTACADOS -->
-    <section class="section reveal" id="proyectos" aria-labelledby="proyectos-title">
+    <!-- HERRAMIENTAS / APPS -->
+    <section class="section" id="proyectos" aria-labelledby="proyectos-title">
       <div class="section__head">
         <div class="section__heading">
-          <h2 class="section__title" id="proyectos-title">Proyectos</h2>
-          <p class="section__sub">Aplicaciones y herramientas en línea</p>
+          <h2 class="section__title" id="proyectos-title">Herramientas</h2>
+          <p class="section__sub">Apps web gratis, directo en el navegador</p>
         </div>
         <span class="section__count" id="apps-count"></span>
       </div>
-      <div class="filter-bar" id="apps-filters" role="group" aria-label="Filtrar proyectos por categoría"></div>
+      <div class="filter-bar" id="apps-filters" role="group" aria-label="Filtrar herramientas por categoría"></div>
       <div class="apps" id="apps-mount"></div>
     </section>
 
-    <!-- ESPECIALIDADES -->
-    <section class="section reveal" id="servicios" aria-labelledby="servicios-title">
-      <div class="section__head">
-        <div class="section__heading">
-          <h2 class="section__title" id="servicios-title">Especialidades</h2>
-          <p class="section__sub">Qué construyo y en qué puedo aportar</p>
-        </div>
-      </div>
-      <div class="caps-grid" id="caps-mount"></div>
-    </section>
-
     <!-- REDES -->
-    <section class="section reveal" id="redes" aria-labelledby="redes-title">
+    <section class="section" id="redes" aria-labelledby="redes-title">
       <div class="section__head">
         <div class="section__heading">
           <h2 class="section__title" id="redes-title">Redes</h2>
-          <p class="section__sub">Comunidad y canales oficiales</p>
+          <p class="section__sub">Canales y comunidad</p>
         </div>
         <span class="section__count" id="links-count"></span>
       </div>
       <div class="links" id="links-mount"></div>
     </section>
 
-    <!-- SOBRE MÍ + CONTACTO -->
-    <section class="section reveal" id="sobre" aria-labelledby="sobre-title">
-      <div class="about-contact-grid">
-        <div class="about card">
-          <div>
-            <h2 class="section__title" id="sobre-title">Sobre mí</h2>
-            <p class="about__text" id="about-text"></p>
-          </div>
-          <ul class="facts" id="facts-mount"></ul>
-        </div>
-        <div id="contacto" aria-labelledby="contacto-title">
-          <div id="contact-mount"></div>
-        </div>
-      </div>
-    </section>
-
     <footer class="foot">
       <p id="foot-line"></p>
       <nav class="foot__nav" aria-label="Enlaces del pie">
-        <a class="foot__link" href="#proyectos">Proyectos</a>
-        <a class="foot__link" href="#contacto">Contacto</a>
+        <a class="foot__link" href="#proyectos">Herramientas</a>
+        <a class="foot__link" href="#redes">Redes</a>
+        <a class="foot__link" href="sobre-mi.html">Sobre mí</a>
         <a class="foot__link" href="clasica.html">Edición clásica</a>
       </nav>
     </footer>

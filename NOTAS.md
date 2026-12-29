@@ -214,6 +214,26 @@ Web para la comunidad de Counter-Strike 1.6 con:
   - Cuantización perceptual de **255 colores** + índice 255 transparente (`0,0,255`) con Median Cut ponderado + refinamiento K-means + **dithering Floyd-Steinberg serpentino** (con toggles de Dithering, Nitidez HD y Pixel Art).
   - Vista previa real en `#spray-canvas` mostrando el resultado indexado exacto (paleta final + dithering + transparencia) y nombre de lump WAD3 corregido a `"{LOGO"`.
   - **Verificación:** `node --check js/app.js` OK, tests unitarios de dimensiones/paleta/dithering OK, y prueba completa en navegador en `http://localhost:3333/app/cscfgbuilder/` subiendo PNG 256×256 con transparencia (`112×112 px`, `12,544 px`, `17.1 KB`, sin errores de consola).
+- (29 dic 2026) - **Enlace directo de "Grafiti Maker" al generador propio** (`js/perfil/config.js`, `js/perfil/portfolio.js`, `clasica.html`, `admin.html`, `js/app.js`):
+  - La tarjeta **Grafiti Maker** ahora apunta a `app/cscfgbuilder/?tool=graffiti` (en lugar del proyecto de terceros `app/grafiti/img2tempdecal-main/web/`), con badge `HD · WAD3` y stack `JavaScript · Lanczos3 · WAD3`.
+  - `js/app.js` lee `?tool=...` (o `#hash`) al arrancar para abrir directamente la pestaña **Generador de Grafiti**.
+  - Restaurado el enlace troll **OnlyFans (`@luviagg (VIP)`)** con Rickroll en `js/perfil/config.js` a pedido del dueño.
+- (29 dic 2026) - **Portada simplificada sin presentaciones** (`index.html`, `css/components.css`, `js/perfil/config.js`, `js/perfil/main.js`, `js/perfil/modules/hero.js`, `js/perfil/modules/nav.js`):
+  - Eliminadas las secciones de relleno estilo portfolio dev (*Especialidades*, *Sobre mí*, *Contacto profesional*, métricas de hero y copy de "Productora Digital / Desarrolladora").
+  - Cabecera reducida a un hero compacto (avatar neón + `LUVIA GG` + subtítulo corto + botones `Herramientas` y `Redes`), seguido directo por **Herramientas** y **Redes** (incluyendo OnlyFans).
+  - SEO, OG y footer actualizados a `Luvia GG · Herramientas CS 1.6 & Redes`.
+- (29 dic 2026) - **Nueva pestaña y página dedicada "Sobre mí"** (`sobre-mi.html`, `js/perfil/modules/nav.js`, `index.html`, `server.js`):
+  - Agregada la pestaña **Sobre mí** en la barra de navegación (escritorio, chips móviles y footer) que abre `sobre-mi.html`.
+  - `sobre-mi.html` usa 100% las mismas clases CSS que la portada (`hero--compact`, `about`, `facts`, `caps-grid`, `cap-card`), incluye la sección **Quién soy** (editable vía `profile.about` en `admin.html`) y 6 tarjetas de **Gustos & Hobbies** (Tiendas Online, Gaming & CS 1.6, Apps por distracción, Mis gustos, Comunidad & Redes, Ideas y proyectos).
+  - Sumada `sobre-mi.html` a `FULL_PUBLISH_PATHS` en `server.js`.
+- (29 dic 2026) - **Corrección de pantallazos blancos y saltos bruscos de CSS entre pestañas** (`css/base.css`, `css/components.css`, `index.html`, `sobre-mi.html`, `clasica.html`, `app/cscfgbuilder/index.html`):
+  - Agregado `<style>html,body{background:...}</style>` inline al inicio del `<head>` en las 4 páginas + `@view-transition { navigation: auto; }` en `css/base.css` para transiciones suaves sin pantallazo blanco al cambiar de página.
+  - Agregado `scrollbar-gutter: stable;` en `html` para eliminar el salto horizontal de 10 px entre páginas con y sin scrollbar.
+  - Pre-renderizados los links de navegación (`Herramientas`, `Redes`, `Sobre mí`) directo en el HTML de `index.html`, reservada altura en `#hero-mount` (`min-height: 140px`) y quitado `.reveal` de las primeras secciones visibles para eliminar saltos verticales al cargar.
+  - Corregido `.fact` (`display: flex; flex-direction: column;`) en `css/components.css` y `.fact__val` → `.fact__value` en `sobre-mi.html`.
+  - Agregada fila horizontal de iconos de redes sociales (`.social-strip` / `.social-pill`) justo debajo de la tarjeta cabecera en `sobre-mi.html`, alimentada dinámicamente desde `socials` en `js/perfil/config.js`.
+  - **Optimización anti-pantallazos (segunda pasada):** `::view-transition { background: #07090f; }` y `view-transition-name: appbar` fija sin animación; eliminado `background-attachment: fixed` en `css/base.css` y `filter: blur(95px)` en `.aurora span` (reemplazado por `radial-gradient` puro acelerado por GPU); `class="has-chat"` directo en `<html>` para evitar flash de `#lc-bar`; Google Fonts no bloqueante después de los CSS locales; `<link rel="modulepreload">` para módulos críticos y `min-height: 44px` en `.social-strip`.
+
 
 
 

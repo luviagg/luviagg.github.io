@@ -6,26 +6,18 @@
 export const profile = {
   first: "LUVIA",
   last: "GG",
-  role: "Productora Digital & Desarrolladora de Herramientas Web",
-  bio: "Diseño y construyo aplicaciones web interactivas, utilidades multimedia y contenido para la comunidad gamer. Todo corre en el navegador, rápido y sin instalaciones.",
+  role: "Herramientas CS 1.6 & Redes",
+  bio: "",
   avatar: "img/1.webp",
-  status: "Disponible para proyectos y colaboraciones",
+  status: "En línea",
   badges: [
-    "Herramientas Web",
-    "Producción Digital",
-    "UI / UX Neón",
-    "Comunidad CS 1.6"
   ],
   ctas: [
-    { label: "Explorar proyectos", href: "#proyectos", variant: "primary" },
-    { label: "Contacto directo", href: "#contacto", variant: "ghost" }
+    { label: "Herramientas", href: "#proyectos", variant: "primary" },
+    { label: "Redes", href: "#redes", variant: "ghost" }
   ],
-  about: "Soy Luvia, productora digital y creadora de herramientas web enfocadas en gaming, multimedia y optimización para Counter-Strike 1.6. Trabajo con enfoque práctico: interfaces rápidas, accesibles y pensadas tanto para escritorio como para celular, resolviendo problemas reales sin software pesado.",
+  about: "",
   facts: [
-    { label: "Ubicación", value: "Argentina (UTC-3)" },
-    { label: "Especialidad", value: "Apps web & contenido" },
-    { label: "Stack", value: "HTML · CSS · JS · WASM" },
-    { label: "Comunidad", value: "Discord · Luviagg" }
   ]
 };
 
@@ -69,6 +61,14 @@ export const socials = [
     icon: "facebook",
     color: "#4a90ff",
     rgb: "74 144 255"
+  },
+  {
+    name: "OnlyFans",
+    handle: "@luviagg (VIP)",
+    url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    icon: "onlyfans",
+    color: "#00aff0",
+    rgb: "0 175 240"
   }
 ];
 
@@ -81,8 +81,8 @@ export const projects = [
   },
   {
     name: "Grafiti Maker",
-    desc: "Conversor web de imágenes a sprays nativos tempdecal.wad para Counter-Strike 1.6 con procesamiento local en WASM.",
-    href: "app/grafiti/img2tempdecal-main/web/",
+    desc: "Conversor web de imágenes a sprays tempdecal.wad HD (hasta 14,336 px) para Counter-Strike 1.6 con Lanczos3 y dithering local.",
+    href: "app/cscfgbuilder/?tool=graffiti",
     icon: "spray"
   },
   {

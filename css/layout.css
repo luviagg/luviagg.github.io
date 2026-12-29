@@ -48,19 +48,20 @@
 }
 .aurora span {
   position: absolute;
-  width: 62vmax;
+  width: 72vmax;
   aspect-ratio: 1;
   border-radius: 50%;
-  filter: blur(95px);
-  opacity: 0.2;
-  background: radial-gradient(circle, var(--accent), transparent 68%);
+  opacity: 0.24;
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.55) 0%, rgb(var(--accent-rgb) / 0.18) 32%, transparent 68%);
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
   animation: drift 22s var(--ease) infinite alternate;
 }
-.aurora span:first-child { top: -24vmax; left: -18vmax; }
+.aurora span:first-child { top: -26vmax; left: -20vmax; }
 .aurora span:last-child {
-  bottom: -28vmax;
-  right: -20vmax;
-  background: radial-gradient(circle, var(--accent-2), transparent 68%);
+  bottom: -30vmax;
+  right: -22vmax;
+  background: radial-gradient(circle, rgb(var(--accent2-rgb) / 0.52) 0%, rgb(var(--accent2-rgb) / 0.16) 32%, transparent 68%);
   animation-delay: -10s;
 }
 
@@ -73,12 +74,13 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  view-transition-name: appbar;
   min-height: 60px;
   padding: calc(8px + var(--safe-top)) calc(16px + var(--safe-x)) 8px;
-  background: rgb(7 9 15 / 0.78);
+  background: rgb(7 9 15 / 0.86);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .appbar__inner {

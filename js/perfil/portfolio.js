@@ -18,11 +18,11 @@ export const projectMeta = {
     stack: ["JavaScript", "CFG Engine", "UI Modular"],
     cta: "Abrir generador"
   },
-  "app/grafiti/img2tempdecal-main/web/": {
+  "app/cscfgbuilder/?tool=graffiti": {
     category: "Gaming",
-    badge: "WASM",
+    badge: "HD · WAD3",
     featured: false,
-    stack: ["Svelte", "Rust / WASM", "WAD"],
+    stack: ["JavaScript", "Lanczos3", "WAD3"],
     cta: "Crear spray"
   },
   "tools/audio-trimmer/": {

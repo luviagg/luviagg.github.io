@@ -1,17 +1,14 @@
 /* =========================================================
-   HERO — identidad del perfil (editorial bento en escritorio)
+   HERO — cabecera compacta y directa (sin relleno)
    ========================================================= */
 
 import { profile } from "../config.js";
-import { heroStats } from "../portfolio.js";
 import { esc } from "./helpers.js";
 
 export function renderHero(root) {
-  const tags = profile.badges
-    .map((badge) => `<li class="tag">${esc(badge)}</li>`)
-    .join("");
+  if (!root) return;
 
-  const ctas = profile.ctas
+  const ctas = (profile.ctas || [])
     .map((cta) => {
       const external = !cta.href.startsWith("#");
       const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : "";
@@ -19,41 +16,25 @@ export function renderHero(root) {
     })
     .join("");
 
-  const stats = heroStats
-    .map(
-      (stat) => `
-      <div class="hero-stat">
-        <span class="hero-stat__value">${esc(stat.value)}</span>
-        <span class="hero-stat__label">${esc(stat.label)}</span>
-      </div>`
-    )
-    .join("");
-
   const fullName = `${profile.first} ${profile.last}`;
+  const roleHtml = profile.role ? `<p class="hero__role">${esc(profile.role)}</p>` : "";
 
   root.innerHTML = `
-    <section class="hero card" aria-label="Perfil de ${esc(fullName)}">
+    <section class="hero hero--compact card" aria-label="Perfil de ${esc(fullName)}">
       <div class="hero__grid">
-        <div class="hero__copy">
-          <span class="status">
-            <span class="status__dot" aria-hidden="true"></span>${esc(profile.status)}
+        <div class="hero__avatar-wrap">
+          <span class="hero__ring">
+            <img class="hero__avatar" src="${esc(profile.avatar)}" alt="${esc(fullName)}"
+                 width="96" height="96" fetchpriority="high" decoding="async">
           </span>
-          <h1 class="hero__name">${esc(profile.first)} <span class="grad">${esc(profile.last)}</span></h1>
-          <p class="hero__role">${esc(profile.role)}</p>
-          <p class="hero__bio">${esc(profile.bio)}</p>
-          <ul class="tags" aria-label="Especialidades">${tags}</ul>
-          <div class="hero__cta">${ctas}</div>
         </div>
 
-        <aside class="hero__aside" aria-label="Resumen rápido">
-          <div class="hero__avatar-wrap">
-            <span class="hero__ring">
-              <img class="hero__avatar" src="${esc(profile.avatar)}" alt="${esc(fullName)}"
-                   width="136" height="136" fetchpriority="high" decoding="async">
-            </span>
-          </div>
-          <div class="hero-stats">${stats}</div>
-        </aside>
+        <div class="hero__copy">
+          <h1 class="hero__name">${esc(profile.first)} <span class="grad">${esc(profile.last)}</span></h1>
+          ${roleHtml}
+        </div>
+
+        <div class="hero__cta">${ctas}</div>
       </div>
     </section>`;
 }

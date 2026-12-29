@@ -2,6 +2,22 @@
    BASE — reset, tipografía, accesibilidad
    ========================================================= */
 
+@view-transition {
+  navigation: auto;
+}
+::view-transition {
+  background: #07090f;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 140ms;
+  animation-timing-function: ease-out;
+}
+::view-transition-old(appbar),
+::view-transition-new(appbar) {
+  animation: none;
+}
+
 *,
 *::before,
 *::after { box-sizing: border-box; }
@@ -11,6 +27,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
   background: var(--bg);
 }
 
@@ -25,7 +42,6 @@ body {
     radial-gradient(65% 38% at 50% -8%, rgb(var(--accent-rgb) / 0.16), transparent 62%),
     radial-gradient(45% 30% at 105% 12%, rgb(var(--accent2-rgb) / 0.10), transparent 60%),
     var(--bg);
-  background-attachment: fixed;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;

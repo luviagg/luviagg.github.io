@@ -161,8 +161,11 @@ const APP = {
     // Mobile sidebar toggle
     this.initMobileSidebar();
 
-    // Select default tool on boot
-    this.selectTool(this.state.activeTool || 'modules');
+    // Select tool from URL (?tool=graffiti or #graffiti) or default on boot
+    const urlTool = new URLSearchParams(window.location.search).get('tool') || window.location.hash.replace(/^#/, '');
+    const validTools = ['modules', 'optimizer', 'graffiti', 'gui', 'sounds', 'gif'];
+    const initialTool = validTools.includes(urlTool) ? urlTool : (this.state.activeTool || 'modules');
+    this.selectTool(initialTool);
 
     this.generateAndPreview();
     this.initCrosshairCanvas();
