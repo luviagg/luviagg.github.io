@@ -1,6 +1,6 @@
 /* =========================================================
    CONFIG — única fuente de verdad de los datos del perfil.
-   Editá este archivo (o desde admin.html) para cambiar textos, redes o proyectos.
+   Generado por admin.html; los cambios manuales se sobrescriben.
    ========================================================= */
 
 export const profile = {
@@ -10,14 +10,17 @@ export const profile = {
   bio: "Diseño y construyo aplicaciones web interactivas, utilidades multimedia y contenido para la comunidad gamer. Todo corre en el navegador, rápido y sin instalaciones.",
   avatar: "img/1.webp",
   status: "Disponible para proyectos y colaboraciones",
-  badges: ["Herramientas Web", "Producción Digital", "UI / UX Neón", "Comunidad CS 1.6"],
+  badges: [
+    "Herramientas Web",
+    "Producción Digital",
+    "UI / UX Neón",
+    "Comunidad CS 1.6"
+  ],
   ctas: [
     { label: "Explorar proyectos", href: "#proyectos", variant: "primary" },
     { label: "Contacto directo", href: "#contacto", variant: "ghost" }
   ],
-  about:
-    "Soy Luvia, productora digital y creadora de herramientas web enfocadas en gaming, multimedia y optimización para Counter-Strike 1.6. " +
-    "Trabajo con enfoque práctico: interfaces rápidas, accesibles y pensadas tanto para escritorio como para celular, resolviendo problemas reales sin software pesado.",
+  about: "Soy Luvia, productora digital y creadora de herramientas web enfocadas en gaming, multimedia y optimización para Counter-Strike 1.6. Trabajo con enfoque práctico: interfaces rápidas, accesibles y pensadas tanto para escritorio como para celular, resolviendo problemas reales sin software pesado.",
   facts: [
     { label: "Ubicación", value: "Argentina (UTC-3)" },
     { label: "Especialidad", value: "Apps web & contenido" },
@@ -98,9 +101,7 @@ export const projects = [
     name: "Fábrica de Imprimibles",
     desc: "Generador local de libros para colorear y láminas A4 con IA en lote, maquetación PDF y portadas automáticas.",
     href: "http://127.0.0.1:8000",
-    icon: "printer",
-    chip: "LOCAL",
-    external: true
+    icon: "crosshair"
   }
 ];
 
