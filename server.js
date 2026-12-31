@@ -48,6 +48,9 @@ const FULL_PUBLISH_PATHS = [
   'chat',
   'img',
   'app/cscfgbuilder',
+  'app/cuantofalta',
+  'app/miniapps',
+  'app/pixel',
   'tools/audio-trimmer',
   'tools/gif-generator',
   'server.js',
@@ -59,7 +62,7 @@ const FULL_PUBLISH_PATHS = [
 ];
 
 const SOCIAL_ICONS = new Set(['tiktok', 'instagram', 'facebook', 'x', 'discord', 'onlyfans']);
-const PROJECT_ICONS = new Set(['crosshair', 'spray', 'scissors', 'film']);
+const PROJECT_ICONS = new Set(['crosshair', 'spray', 'scissors', 'film', 'calendar', 'sparkles', 'grid']);
 const CTA_VARIANTS = new Set(['primary', 'ghost']);
 
 const FA_SOCIAL_ICONS = {
@@ -75,7 +78,10 @@ const FA_PROJECT_ICONS = {
   crosshair: 'fa-solid fa-crosshair',
   spray: 'fa-solid fa-spray-can-sparkles',
   scissors: 'fa-solid fa-scissors',
-  film: 'fa-solid fa-film'
+  film: 'fa-solid fa-film',
+  calendar: 'fa-solid fa-calendar-days',
+  sparkles: 'fa-solid fa-wand-magic-sparkles',
+  grid: 'fa-solid fa-border-all'
 };
 
 const DEFAULT_ACCENTS = [

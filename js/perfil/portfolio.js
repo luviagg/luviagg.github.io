@@ -39,6 +39,27 @@ export const projectMeta = {
     stack: ["Canvas 2D", "GIF Encoder", "Local"],
     cta: "Generar GIF"
   },
+  "app/cuantofalta/": {
+    category: "Utilidades",
+    badge: "CALENDARIO AR",
+    featured: false,
+    stack: ["Calendario AR", "LocalStorage", "JSON"],
+    cta: "Abrir contador"
+  },
+  "app/miniapps/": {
+    category: "Utilidades",
+    badge: "7 EN 1",
+    featured: false,
+    stack: ["Ruleta", "Reflejos CS", "Web Audio"],
+    cta: "Abrir Mini Apps"
+  },
+  "app/pixel/": {
+    category: "Comunidad",
+    badge: "1 PX / MIN",
+    featured: false,
+    stack: ["Canvas 2D", "Firebase", "500×500"],
+    cta: "Pintar en PIXEL"
+  },
   "http://127.0.0.1:8000": {
     category: "IA & Local",
     badge: "LOCAL",

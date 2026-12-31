@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-theme="light" data-accent="pink">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>try{var t=localStorage.getItem("luvia_cuantofalta_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <style>html[data-theme="light"],html[data-theme="light"] body{background:#f6f8fb;color:#0f172a;}html[data-theme="dark"],html[data-theme="dark"] body{background:#07090f;color:#eef2f8;}</style>
+  <title>¿Cuánto Falta? · Cuenta Regresiva, Calendario y Reloj · LuvIA GG</title>
+  <meta name="description" content="Cuenta regresiva en tiempo real para los feriados de Argentina, fechas patrias de otros países, calendario interactivo y reloj gigante digital o analógico.">
+  <meta name="theme-color" content="#f6f8fb">
+  <link rel="canonical" href="https://luviagg.github.io/app/cuantofalta/">
+  <link rel="icon" href="../../img/1.webp" type="image/webp">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="¿Cuánto Falta? · Cuenta Regresiva, Calendario y Reloj">
+  <meta property="og:description" content="Mirá cuántos días, meses, años, horas, minutos y segundos faltan para la próxima fecha de Argentina, armá tu calendario o usá el reloj gigante.">
+  <meta property="og:url" content="https://luviagg.github.io/app/cuantofalta/">
+  <meta property="og:image" content="https://luviagg.github.io/img/og-1200x630.png">
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Fuentes (no bloqueante) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="aurora__a"></span>
+    <span class="aurora__b"></span>
+  </div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+
+  <!-- Barra superior con navegación principal -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__left">
+        <a class="back-pill" href="../../" title="Volver a LuvIA GG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>LUVIA GG</span>
+        </a>
+        <button type="button" class="app-brand-btn" data-page="countdown" title="Ir a la cuenta regresiva">
+          ¿Cuánto Falta?
+        </button>
+      </div>
+
+      <!-- Opciones principales en la barra superior -->
+      <nav class="main-nav" aria-label="Secciones de la app">
+        <button type="button" class="main-nav__btn is-active" data-page="countdown" aria-current="page">
+          Cuenta regresiva
+        </button>
+        <button type="button" class="main-nav__btn" data-page="upcoming">
+          Próximas fechas
+        </button>
+        <button type="button" class="main-nav__btn" data-page="calendar">
+          Calendario
+        </button>
+        <button type="button" class="main-nav__btn" data-page="clock">
+          Reloj
+        </button>
+      </nav>
+
+      <div class="topbar__actions">
+        <button type="button" class="btn btn--ghost btn--sm" id="btn-theme-toggle" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema">
+          <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+          <span id="theme-toggle-label">Oscuro</span>
+        </button>
+        <div class="accent-dots" role="group" aria-label="Cambiar color de acento">
+          <button type="button" class="accent-dot" data-accent-pick="pink" aria-label="Rosa" title="Rosa"></button>
+          <button type="button" class="accent-dot" data-accent-pick="cyan" aria-label="Cian" title="Cian"></button>
+          <button type="button" class="accent-dot" data-accent-pick="lime" aria-label="Verde" title="Verde"></button>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm btn--icon-only" id="btn-export" title="Exportar respaldo JSON" aria-label="Exportar respaldo JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm btn--icon-only" id="btn-import" title="Importar respaldo JSON" aria-label="Importar respaldo JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </button>
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- ===================================================
+         VISTA 1: CUENTA REGRESIVA (PANTALLA PRINCIPAL)
+         =================================================== -->
+    <section class="page-view page-view--hero" id="page-countdown" aria-label="Cuenta regresiva principal">
+      <div class="countdown-stage countdown-stage--full" aria-live="off">
+        <div class="stage-top">
+          <span class="eyebrow" id="stage-eyebrow">FALTAN...</span>
+          <div class="stage-nav">
+            <button type="button" class="stage-nav__btn" id="btn-prev-event" aria-label="Evento anterior" title="Ver fecha anterior">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="stage-nav__pill" id="btn-jump-nearest" hidden>Volver al más próximo</button>
+            <button type="button" class="stage-nav__btn" id="btn-next-event" aria-label="Siguiente evento" title="Ver siguiente fecha">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Estado con evento activo -->
+        <div id="countdown-active" class="countdown-active">
+          <!-- Fila 1: DÍA / MES / AÑO -->
+          <div class="cd-grid cd-grid--date" role="group" aria-label="Días, meses y años restantes">
+            <div class="cd-card">
+              <span class="cd-val" id="cd-days">00</span>
+              <span class="cd-label" id="cd-days-label">DÍAS</span>
+            </div>
+            <span class="cd-sep" aria-hidden="true">/</span>
+            <div class="cd-card">
+              <span class="cd-val" id="cd-months">00</span>
+              <span class="cd-label" id="cd-months-label">MESES</span>
+            </div>
+            <span class="cd-sep" aria-hidden="true">/</span>
+            <div class="cd-card">
+              <span class="cd-val" id="cd-years">00</span>
+              <span class="cd-label" id="cd-years-label">AÑOS</span>
+            </div>
+          </div>
+
+          <!-- Fila 2: HORAS / MINUTOS / SEGUNDOS -->
+          <div class="cd-grid cd-grid--time" role="group" aria-label="Horas, minutos y segundos restantes">
+            <div class="cd-card cd-card--time">
+              <span class="cd-val cd-val--time" id="cd-hours">00</span>
+              <span class="cd-label" id="cd-hours-label">HORAS</span>
+            </div>
+            <span class="cd-sep cd-sep--colon" aria-hidden="true">:</span>
+            <div class="cd-card cd-card--time">
+              <span class="cd-val cd-val--time" id="cd-minutes">00</span>
+              <span class="cd-label" id="cd-minutes-label">MINUTOS</span>
+            </div>
+            <span class="cd-sep cd-sep--colon" aria-hidden="true">:</span>
+            <div class="cd-card cd-card--time">
+              <span class="cd-val cd-val--time cd-val--sec" id="cd-seconds">00</span>
+              <span class="cd-label" id="cd-seconds-label">SEGUNDOS</span>
+            </div>
+          </div>
+
+          <!-- Título de la fecha que se acerca -->
+          <div class="stage-target">
+            <span class="stage-for" id="stage-for-label">PARA</span>
+            <h1 class="stage-title" id="stage-title">Cargando...</h1>
+            <div class="stage-meta" id="stage-meta"></div>
+            <p class="stage-note" id="stage-note" hidden></p>
+            <div class="stage-actions">
+              <button type="button" class="chip-btn" id="btn-share-current">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>Copiar cuenta</span>
+              </button>
+              <button type="button" class="chip-btn" id="btn-edit-current" hidden>Editar fecha</button>
+              <button type="button" class="chip-btn" id="btn-hero-add">+ Fecha propia</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado vacío (cuando el usuario crea un calendario limpio) -->
+        <div class="empty-stage" id="countdown-empty" hidden>
+          <div class="empty-stage__icon" aria-hidden="true">🗓️</div>
+          <h2>Tu calendario está limpio</h2>
+          <p>Todavía no tenés fechas cargadas. Agregá tu primera fecha propia o activá los feriados de Argentina u otro país.</p>
+          <div class="empty-stage__btns">
+            <button type="button" class="btn btn--primary" id="empty-add-custom">+ Agregar fecha propia</button>
+            <button type="button" class="btn btn--ghost" id="empty-load-ar">🇦🇷 Cargar fechas de Argentina</button>
+            <button type="button" class="btn btn--ghost" id="empty-add-country">🌎 Elegir otros países</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso discreto de guardado local al pie de la vista principal -->
+      <div class="storage-banner storage-banner--subtle" id="storage-banner" aria-label="Aviso de guardado local">
+        <div class="storage-banner__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </div>
+        <p class="storage-banner__text">
+          <strong>Guardado local:</strong> tus fechas y países se guardan solo en este navegador. Usá <strong>Exportar</strong> para guardar una copia.
+        </p>
+        <div class="storage-banner__actions">
+          <button type="button" class="chip-btn" id="banner-export-btn">Exportar</button>
+          <button type="button" class="icon-close" id="banner-close-btn" aria-label="Ocultar aviso" title="Ocultar aviso">×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         BARRA DE GESTIÓN (compartida por Próximas fechas y Calendario)
+         =================================================== -->
+    <section class="toolbar" id="manage-toolbar" aria-label="Controles de fechas y países" hidden>
+      <div class="toolbar__primary">
+        <button type="button" class="btn btn--primary" id="btn-add-custom">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Agregar fecha propia</span>
+        </button>
+        <button type="button" class="btn btn--secondary" id="btn-manage-countries">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Agregar país</span>
+          <span class="badge-count" id="countries-count">1</span>
+        </button>
+        <button type="button" class="btn btn--ghost" id="btn-start-scratch" title="Crear un calendario totalmente limpio sin fechas precargadas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
+          <span>Crear calendario</span>
+        </button>
+      </div>
+      <div class="active-countries" id="active-countries-bar" aria-label="Países activos"></div>
+    </section>
+
+    <!-- ===================================================
+         VISTA 2: PRÓXIMAS FECHAS
+         =================================================== -->
+    <section class="page-view panel" id="page-upcoming" aria-label="Próximas fechas" hidden>
+      <div class="panel__header">
+        <h2 class="panel__title">Próximas fechas (<span id="footer-count">0</span>)</h2>
+        <div class="panel__filters">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="search-input" placeholder="Buscar fecha o feriado..." autocomplete="off">
+          </label>
+          <select id="filter-source" class="select-input" aria-label="Filtrar por origen">
+            <option value="all">Todas las fechas</option>
+            <option value="custom">Solo mis fechas</option>
+            <option value="holidays">Solo feriados / países</option>
+          </select>
+        </div>
+      </div>
+      <div id="view-list" class="events-list"></div>
+    </section>
+
+    <!-- ===================================================
+         VISTA 3: CALENDARIO MENSUAL
+         =================================================== -->
+    <section class="page-view panel" id="page-calendar" aria-label="Calendario mensual" hidden>
+      <div class="calendar-wrap">
+        <div class="cal-header">
+          <button type="button" class="btn btn--ghost btn--sm" id="cal-prev" aria-label="Mes anterior">‹ Anterior</button>
+          <div class="cal-header__center">
+            <h2 class="cal-month-title" id="cal-month-title">Enero 2027</h2>
+            <button type="button" class="chip-btn" id="cal-today">Hoy</button>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="cal-next" aria-label="Mes siguiente">Siguiente ›</button>
+        </div>
+
+        <div class="cal-weekdays" id="cal-weekdays" aria-hidden="true"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+
+        <div class="cal-legend" aria-label="Leyenda del calendario">
+          <span class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--today"></span> Hoy</span>
+          <span class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--holiday"></span> Feriado / Fecha patria</span>
+          <span class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--custom"></span> Fecha propia</span>
+          <span class="cal-legend__item"><span class="cal-legend__swatch cal-legend__swatch--both"></span> Ambas</span>
+        </div>
+
+        <div class="cal-day-detail" id="cal-day-detail" hidden>
+          <div class="cal-day-detail__head">
+            <h3 id="cal-day-detail-title">Fechas del día</h3>
+            <button type="button" class="chip-btn" id="cal-add-on-day">+ Agregar en este día</button>
+          </div>
+          <div id="cal-day-detail-list" class="cal-day-detail__list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         VISTA 4: RELOJ GIGANTE (DIGITAL / ANALÓGICO)
+         =================================================== -->
+    <section class="page-view page-view--hero" id="page-clock" aria-label="Reloj en tiempo real" hidden>
+      <div class="clock-stage">
+        <div class="clock-controls">
+          <div class="view-tabs" role="group" aria-label="Diseño del reloj">
+            <button type="button" class="view-tab is-active" id="clock-mode-digital" data-clock-mode="digital">Digital</button>
+            <button type="button" class="view-tab" id="clock-mode-analog" data-clock-mode="analog">Analógico</button>
+          </div>
+          <div class="clock-controls__right">
+            <button type="button" class="chip-btn" id="clock-format-btn" title="Cambiar formato 24 hs / 12 hs">24 hs</button>
+            <button type="button" class="chip-btn" id="clock-fullscreen-btn" title="Ver en pantalla completa">⛶ Pantalla completa</button>
+          </div>
+        </div>
+
+        <!-- Diseño Digital gigante -->
+        <div class="clock-digital" id="clock-digital">
+          <div class="clock-digital__time">
+            <span id="clk-hh">00</span><span class="clock-colon">:</span><span id="clk-mm">00</span><span class="clock-colon">:</span><span class="clock-sec" id="clk-ss">00</span>
+            <span class="clock-ampm" id="clk-ampm" hidden>AM</span>
+          </div>
+        </div>
+
+        <!-- Diseño Analógico gigante -->
+        <div class="clock-analog" id="clock-analog" hidden>
+          <svg class="analog-svg" viewBox="0 0 240 240" role="img" aria-label="Reloj analógico">
+            <circle class="analog-face" cx="120" cy="120" r="112"/>
+            <g id="analog-ticks"></g>
+            <text class="analog-num" x="120" y="38">12</text>
+            <text class="analog-num" x="204" y="126">3</text>
+            <text class="analog-num" x="120" y="213">6</text>
+            <text class="analog-num" x="36" y="126">9</text>
+            <line class="hand hand--hour" id="hand-hour" x1="120" y1="120" x2="120" y2="62"/>
+            <line class="hand hand--minute" id="hand-minute" x1="120" y1="120" x2="120" y2="42"/>
+            <line class="hand hand--second" id="hand-second" x1="120" y1="138" x2="120" y2="34"/>
+            <circle class="analog-center" cx="120" cy="120" r="5.5"/>
+          </svg>
+          <div class="clock-analog__sub" id="clock-analog-sub">00:00:00</div>
+        </div>
+
+        <div class="clock-date-box">
+          <div class="clock-date" id="clock-date">--</div>
+          <div class="clock-tz" id="clock-tz">--</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Agregar / Editar fecha propia -->
+  <div class="modal-backdrop" id="modal-custom" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-custom-title">
+      <div class="modal__head">
+        <h2 id="modal-custom-title">Agregar fecha propia</h2>
+        <button type="button" class="icon-close" data-close-modal="modal-custom" aria-label="Cerrar">×</button>
+      </div>
+      <form id="custom-event-form" class="modal__body">
+        <input type="hidden" id="ev-id">
+        <div class="field">
+          <label for="ev-title">Nombre del evento *</label>
+          <input type="text" id="ev-title" maxlength="80" placeholder="Ej: Mi cumpleaños, Vacaciones, Torneo CS..." required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ev-date">Fecha *</label>
+            <input type="date" id="ev-date" required>
+          </div>
+          <div class="field">
+            <label for="ev-time">Hora (opcional)</label>
+            <input type="time" id="ev-time" value="00:00">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ev-emoji">Ícono / Emoji</label>
+            <input type="text" id="ev-emoji" maxlength="4" value="🎉" placeholder="🎉">
+          </div>
+          <div class="field">
+            <label for="ev-color">Color</label>
+            <input type="color" id="ev-color" value="#e11d74" class="color-input">
+          </div>
+        </div>
+        <div class="field">
+          <label for="ev-note">Nota o descripción (opcional)</label>
+          <input type="text" id="ev-note" maxlength="120" placeholder="Ej: Preparar todo con tiempo">
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="ev-recurring">
+          <span>Se repite todos los años (ideal para cumpleaños o aniversarios)</span>
+        </label>
+        <div class="modal__foot">
+          <button type="button" class="btn btn--ghost" data-close-modal="modal-custom">Cancelar</button>
+          <button type="submit" class="btn btn--primary" id="ev-submit-btn">Guardar fecha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Agregar / Gestionar países -->
+  <div class="modal-backdrop" id="modal-countries" hidden>
+    <div class="modal modal--wide" role="dialog" aria-modal="true" aria-labelledby="modal-countries-title">
+      <div class="modal__head">
+        <div>
+          <h2 id="modal-countries-title">Países y fechas patrias</h2>
+          <p class="modal__sub">Activá o desactivá los calendarios que quieras ver combinados.</p>
+        </div>
+        <button type="button" class="icon-close" data-close-modal="modal-countries" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal__body">
+        <div class="countries-grid" id="countries-grid"></div>
+        <div class="modal__foot modal__foot--between">
+          <button type="button" class="btn btn--ghost btn--sm" id="btn-restore-hidden" hidden>Restaurar feriados ocultos</button>
+          <button type="button" class="btn btn--primary" data-close-modal="modal-countries">Listo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

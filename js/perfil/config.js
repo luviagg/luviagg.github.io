@@ -98,6 +98,24 @@ export const projects = [
     icon: "film"
   },
   {
+    name: "¿Cuánto Falta?",
+    desc: "Cuenta regresiva en tiempo real (día/mes/año y h/m/s) con feriados de Argentina, otros países, fechas propias y respaldo JSON local.",
+    href: "app/cuantofalta/",
+    icon: "calendar"
+  },
+  {
+    name: "Mini Apps (7 en 1)",
+    desc: "Ruleta de decisiones, contador de ahorro/gasto, reflejos/CPS/Aim CS, ruido ambiente, Oráculo Argentino, progreso del año y contadores.",
+    href: "app/miniapps/",
+    icon: "sparkles"
+  },
+  {
+    name: "PIXEL",
+    desc: "Lienzo colaborativo de 500×500 (250.000 píxeles) donde la comunidad dibuja lo que quiera poniendo 1 píxel por usuario cada minuto.",
+    href: "app/pixel/",
+    icon: "grid"
+  },
+  {
     name: "Fábrica de Imprimibles",
     desc: "Generador local de libros para colorear y láminas A4 con IA en lote, maquetación PDF y portadas automáticas.",
     href: "http://127.0.0.1:8000",

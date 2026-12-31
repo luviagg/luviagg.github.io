@@ -233,6 +233,35 @@ Web para la comunidad de Counter-Strike 1.6 con:
   - Corregido `.fact` (`display: flex; flex-direction: column;`) en `css/components.css` y `.fact__val` → `.fact__value` en `sobre-mi.html`.
   - Agregada fila horizontal de iconos de redes sociales (`.social-strip` / `.social-pill`) justo debajo de la tarjeta cabecera en `sobre-mi.html`, alimentada dinámicamente desde `socials` en `js/perfil/config.js`.
   - **Optimización anti-pantallazos (segunda pasada):** `::view-transition { background: #07090f; }` y `view-transition-name: appbar` fija sin animación; eliminado `background-attachment: fixed` en `css/base.css` y `filter: blur(95px)` en `.aurora span` (reemplazado por `radial-gradient` puro acelerado por GPU); `class="has-chat"` directo en `<html>` para evitar flash de `#lc-bar`; Google Fonts no bloqueante después de los CSS locales; `<link rel="modulepreload">` para módulos críticos y `min-height: 44px` en `.social-strip`.
+- (30 dic 2026) - **Nueva app "¿Cuánto Falta?" (`app/cuantofalta/`)**:
+  - Creados `app/cuantofalta/index.html`, `style.css`, `data.js` y `app.js` con estética LuvIA GG (dark neón, acentos rosa/cian/verde sincronizados con `localStorage`).
+  - Cuenta regresiva en vivo con fila superior **DÍAS / MESES / AÑOS** (diferencia exacta de calendario) y fila inferior **HORAS : MINUTOS : SEGUNDOS**, más título, país/categoría y fecha exacta abajo.
+  - Calendario completo de **Argentina** por defecto (30 fechas: feriados inamovibles, trasladables, no laborables y fechas especiales; cálculo dinámico de Pascua/Carnaval y n-ésimos domingos para cualquier año).
+  - Gestión de **otros países** (Uruguay, Chile, México, Colombia, Perú, España, Brasil, Paraguay, Estados Unidos), **fechas propias** (con hora, repetición anual, emoji, color y nota), opción **Desde cero** (limpia todo para empezar en blanco) y vista **Calendario mensual** interactiva.
+  - Persistencia en `localStorage` (`luvia_cuantofalta_v1`) con **aviso visible de guardado local** y botones de **Exportar / Importar JSON** para copias de seguridad.
+  - Integrada en portada (`js/perfil/config.js`, `js/perfil/portfolio.js`, `js/perfil/modules/icons.js`), `admin.html` (`calendar`), `server.js` (`PROJECT_ICONS`, `FA_PROJECT_ICONS`, `FULL_PUBLISH_PATHS`) y `sitemap.xml`.
+  - **Verificación:** `node --check` en `server.js`, `data.js`, `app.js` y script de `admin.html` OK; `GET /api/get-site` OK; probado en servidor temporal (`PORT=3988`) y navegador (escritorio 1280×800 y móvil 390×844): 0 errores de consola, 0 desborde horizontal, carga inicial en "Año Nuevo", toggle de países, creación de fecha propia, calendario mensual y tarjeta en portada verificados. Pendiente: publicar cuando el dueño lo indique.
+  - **Calendario uniforme estilo sistema (ajuste visual):** grilla estricta `repeat(7, minmax(0, 1fr))` con 42 casilleros de alto fijo (`54px` escritorio / `46px` móvil) sin textos largos dentro de las celdas; inicio de semana y encabezados según el idioma/sistema del usuario (`Intl.Locale` / `Intl.DateTimeFormat`); casilleros resaltados por tipo (`Hoy`, `Feriado / Fecha patria`, `Fecha propia`, `Ambas`) con leyenda inferior y detalle al hacer clic.
+  - **Tema blanco predeterminado + botón "Crear calendario":** se agregó tema claro (`data-theme="light"` por defecto, persistido en `luvia_cuantofalta_theme`) con selector Claro/Oscuro en la barra superior, y se renombró "Desde cero" a **Crear calendario** para crear un calendario totalmente limpio.
+  - **Navegación superior + pantalla principal gigante + vista Reloj:** la portada de la app ahora muestra solo la barra superior (`Cuenta regresiva | Próximas fechas | Calendario | Reloj`) y el conteo en tamaño grande centrado a pantalla completa; la gestión de fechas/países aparece solo en `Próximas fechas` y `Calendario`, y se sumó la vista **Reloj** gigante con selector **Digital** (24 hs / 12 hs) y **Analógico** (SVG de 60 marcas y agujas en vivo) más botón de pantalla completa. Verificado en escritorio y móvil (390 px) con 0 errores de consola.
+- (30 dic 2026) - **Nueva suite "Mini Apps (7 en 1)" (`app/miniapps/`)**:
+  - Creados `app/miniapps/index.html`, `style.css`, `app.js` y 7 módulos ES en `app/miniapps/modules/`:
+    1. `ruleta.js` — Ruleta de decisiones en Canvas 2D con presets (*Comidas AR*, *Mapas CS 1.6*, *Sí/No*, *Qué ver*), sonido Web Audio mutable y editor de opciones.
+    2. `ahorro.js` — Contadores de ahorro/gasto acumulado en vivo segundo a segundo.
+    3. `reflejos.js` — Test de reflejos en ms, test CPS de 5 segundos y Mini Aim de 15 objetivos con récords locales.
+    4. `ambiente.js` — Mezclador de ruido ambiente 100% Web Audio API (Lluvia, Viento, Fogata, Olas, Ruido marrón, Ruido blanco) + presets + temporizador de apagado.
+    5. `oraculo.js` — Bola 8 Mágica Argentina con animación e historial de consultas.
+    6. `progreso.js` — Barras de progreso en vivo con 6 decimales (Año, Mes, Semana, Día, Camino al finde).
+    7. `contadores.js` — Contadores rápidos (`+1` / `-1` / reset) para mates, agua, headshots, etc.
+  - Tema blanco predeterminado + selector Claro/Oscuro, guardado 100% local (`luvia_miniapps_v1`) con Exportar/Importar JSON y soporte de rutas con `#hash`.
+  - Integrada en portada (`js/perfil/config.js`, `js/perfil/portfolio.js`, ícono `sparkles` en `icons.js`), `admin.html`, `server.js` y `sitemap.xml`.
+  - **Verificación:** `node --check` en `server.js` y los 8 módulos JS OK; probado en navegador (`http://localhost:3333/app/miniapps/` y portada): las 7 pestañas, cambio de tema y tarjeta en portada verificados con 0 errores de consola.
+- (30 dic 2026) - **Nueva app "PIXEL" (`app/pixel/`) — Lienzo colaborativo 100×100 (1 píxel / min)**:
+  - Creados `app/pixel/index.html`, `style.css` y `app.js`: lienzo interactivo de `100×100` píxeles con zoom suave (rueda, botones y pinch táctil), paneo con arrastre, grilla opcional, paleta de 24 colores, retícula de selección con coordenadas y autor, descarga en PNG (`1000×1000`), tema Claro/Oscuro y temporizador estricto de **1 píxel por usuario cada 1 minuto**.
+  - Conectado a Firebase (`chat-30dcb`) usando 16 chunks `25×25` (`pixel-chunks/c_0_0..c_3_3`) y `pixel-cooldowns/{uid}` en tiempo real con inicio de sesión con Google, más **fallback automático a Modo Local** (`localStorage`) si aún no se publicaron las reglas en Firebase Console.
+  - Reglas de seguridad agregadas a `chat/firestore.rules` (lectura pública del lienzo, escritura autenticada con validación de cooldown de 60 segundos en servidor).
+  - Integrada en portada (`js/perfil/config.js`, `js/perfil/portfolio.js`, ícono `grid` en `icons.js`), `clasica.html`, `admin.html`, `server.js` y `sitemap.xml`.
+  - **Ampliación a `500×500` (250.000 píxeles):** subido de `100×100` a `500×500` en 100 chunks `50×50` (`c_0_0..c_9_9`), con culling por viewport en Canvas para mantener 60 FPS, zoom `0.8×–32×` y descarga PNG `2000×2000`. Reglas actualizadas en `chat/firestore.rules`.
 
 
 

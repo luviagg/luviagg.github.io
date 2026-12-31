@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es" class="has-chat" data-accent="pink">
+<head>
+  <meta charset="UTF-8">
+  <style>html,body{background:#07090f;color:#eef2f8}</style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sobre mí · Luvia GG</title>
+  <meta name="description" content="Sobre Luvia GG — gustos, hobbies, tiendas online y comunidad CS 1.6.">
+  <meta name="theme-color" content="#07090f">
+  <meta name="color-scheme" content="dark">
+
+  <link rel="icon" type="image/webp" href="img/1.webp">
+  <link rel="apple-touch-icon" href="img/1.webp">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/chat.css">
+
+  <link rel="modulepreload" href="js/perfil/config.js">
+  <link rel="modulepreload" href="js/perfil/modules/icons.js">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
+
+  <script>
+    document.documentElement.classList.add("js");
+    try {
+      var saved = localStorage.getItem("luvia2:accent");
+      if (saved) document.documentElement.dataset.accent = saved;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <div class="aurora" aria-hidden="true">
+    <span></span>
+    <span></span>
+  </div>
+
+  <header class="appbar">
+    <div class="appbar__inner">
+      <a class="brand" href="index.html">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <span>LUVIA<span class="brand__accent">GG</span></span>
+      </a>
+
+      <nav class="topbar-nav" aria-label="Navegación principal">
+        <a class="topbar-nav__link" href="index.html#proyectos">Herramientas</a>
+        <a class="topbar-nav__link" href="index.html#redes">Redes</a>
+        <a class="topbar-nav__link is-active" href="sobre-mi.html" aria-current="page">Sobre mí</a>
+      </nav>
+
+      <div class="appbar__actions">
+        <button id="chat-btn" class="icon-btn" type="button" aria-label="Abrir chat global" aria-controls="lc-window" aria-expanded="false" title="Chat global">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.6-.7L3 21l1.8-5.4a8.4 8.4 0 0 1-.8-3.6 8.4 8.4 0 0 1 8.5-8.4 8.4 8.4 0 0 1 8.5 8.4Z"/>
+          </svg>
+        </button>
+        <button id="accent-btn" class="icon-btn" type="button" aria-label="Cambiar color de acento" title="Cambiar color">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 3s6.5 6.6 6.5 10.5A6.5 6.5 0 0 1 5.5 13.5C5.5 9.6 12 3 12 3Z"/>
+          </svg>
+        </button>
+        <button id="share-btn" class="icon-btn" type="button" aria-label="Compartir perfil" title="Compartir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <!-- CABECERA COMPACTA (mismo estilo que portada) -->
+    <section class="hero hero--compact card" aria-label="Sobre Luvia GG">
+      <div class="hero__grid">
+        <div class="hero__avatar-wrap">
+          <span class="hero__ring">
+            <img id="about-avatar" class="hero__avatar" src="img/1.webp" alt="Luvia GG" width="96" height="96" fetchpriority="high" decoding="async">
+          </span>
+        </div>
+
+        <div class="hero__copy">
+          <h1 class="hero__name">Sobre <span class="grad">mí</span></h1>
+          <p class="hero__role" id="about-subtitle">Un poco sobre quién soy, mis gustos y hobbies</p>
+        </div>
+
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="index.html">← Volver al inicio</a>
+          <a class="btn btn--ghost" href="index.html#redes">Ver redes</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILA DE ICONOS DE REDES SOCIALES -->
+    <nav class="social-strip" id="about-socials" aria-label="Redes sociales de Luvia GG"></nav>
+
+    <!-- NAVEGACIÓN MÓVIL POR CHIPS -->
+    <nav class="chipnav" aria-label="Secciones">
+      <a class="chipnav__chip" href="index.html#proyectos">Herramientas</a>
+      <a class="chipnav__chip" href="index.html#redes">Redes</a>
+      <a class="chipnav__chip is-active" href="sobre-mi.html" aria-current="page">Sobre mí</a>
+    </nav>
+
+    <!-- QUIÉN SOY -->
+    <section class="section" aria-labelledby="quien-soy-title">
+      <div class="section__head">
+        <div class="section__heading">
+          <h2 class="section__title" id="quien-soy-title">Quién soy</h2>
+          <p class="section__sub">Mi espacio personal</p>
+        </div>
+      </div>
+
+      <div class="about card">
+        <div id="about-content">
+          <p class="about__text">Hola, soy Luvia. Soy comerciante con tiendas online y en mis ratos libres armo estas herramientas y cosas para la comunidad de Counter-Strike 1.6 por pura distracción y para compartirlas.</p>
+        </div>
+        <ul class="facts">
+          <li class="fact">
+            <span class="fact__label">Día a día</span>
+            <span class="fact__value">Comerciante · Tiendas online</span>
+          </li>
+          <li class="fact">
+            <span class="fact__label">Ubicación</span>
+            <span class="fact__value">Argentina</span>
+          </li>
+          <li class="fact">
+            <span class="fact__label">Por distracción</span>
+            <span class="fact__value">Apps web &amp; CS 1.6</span>
+          </li>
+          <li class="fact">
+            <span class="fact__label">Comunidad</span>
+            <span class="fact__value">Discord · Luviagg</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- GUSTOS, HOBBIES Y MÁS -->
+    <section class="section" aria-labelledby="gustos-title">
+      <div class="section__head">
+        <div class="section__heading">
+          <h2 class="section__title" id="gustos-title">Gustos &amp; Hobbies</h2>
+          <p class="section__sub">Cosas que me gustan y en qué paso el tiempo</p>
+        </div>
+        <span class="section__count">06</span>
+      </div>
+
+      <div class="caps-grid">
+        <article class="cap-card card">
+          <span class="cap-card__index" aria-hidden="true">01</span>
+          <h3 class="cap-card__title">Tiendas Online</h3>
+          <p class="cap-card__desc">Mi actividad principal. Me dedico al comercio y a llevar adelante mis tiendas online todos los días.</p>
+          <ul class="cap-card__tags">
+            <li>Comercio</li>
+            <li>Tiendas Online</li>
+            <li>Emprender</li>
+          </ul>
+        </article>
+
+        <article class="cap-card card">
+          <span class="cap-card__index" aria-hidden="true">02</span>
+          <h3 class="cap-card__title">Gaming &amp; CS 1.6</h3>
+          <p class="cap-card__desc">Un clásico que nunca pasa de moda. Entrar a jugar un rato, probar configuraciones, sprays y compartir con la comunidad.</p>
+          <ul class="cap-card__tags">
+            <li>CS 1.6</li>
+            <li>Grafitis</li>
+            <li>Partidas</li>
+          </ul>
+        </article>
+
+        <article class="cap-card card">
+          <span class="cap-card__index" aria-hidden="true">03</span>
+          <h3 class="cap-card__title">Apps por distracción</h3>
+          <p class="cap-card__desc">No soy desarrolladora de software: hago estas herramientas web por hobby, curiosidad y para despejarme un rato.</p>
+          <ul class="cap-card__tags">
+            <li>Hobby</li>
+            <li>Creatividad</li>
+            <li>Gratis</li>
+          </ul>
+        </article>
+
+        <article class="cap-card card">
+          <span class="cap-card__index" aria-hidden="true">04</span>
+          <h3 class="cap-card__title">Mis gustos</h3>
+          <p class="cap-card__desc">Buena música de fondo, estética neón, cosas creativas y disfrutar el tiempo libre sin vueltas.</p>
+          <ul class="cap-card__tags">
+            <li>Música</li>
+            <li>Estilo Neón</li>
+            <li>Tiempo libre</li>
+          </ul>
+        </article>
+
+        <article class="cap-card card">
+          <span class="cap-card__index" aria-hidden="true">05</span>
+          <h3 class="cap-card__title">Comunidad &amp; Redes</h3>
+          <p class="cap-card__desc">Siempre con buena onda en Discord, TikTok, Instagram y en el chat en vivo de la web para charlar y reírse un rato.</p>
+          <ul class="cap-card__tags">
+            <li>Discord</li>
+            <li>TikTok</li>
+            <li>Buena onda</li>
+          </ul>
+        </article>
+
+        <article class="cap-card card">
+          <span class="cap-card__index" aria-hidden="true">06</span>
+          <h3 class="cap-card__title">Ideas y proyectos</h3>
+          <p class="cap-card__desc">Siempre probando cosas nuevas, sumando utilidades y mejorando lo que ya está online cuando pinta la inspiración.</p>
+          <ul class="cap-card__tags">
+            <li>Ideas</li>
+            <li>Experimentos</li>
+            <li>Próximamente</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p id="foot-line">© 2026 LUVIA GG</p>
+      <nav class="foot__nav" aria-label="Enlaces del pie">
+        <a class="foot__link" href="index.html#proyectos">Herramientas</a>
+        <a class="foot__link" href="index.html#redes">Redes</a>
+        <a class="foot__link" href="sobre-mi.html">Sobre mí</a>
+        <a class="foot__link" href="clasica.html">Edición clásica</a>
+      </nav>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="chat/widget.js" defer></script>
+  <script type="module">
+    import { profile, socials } from "./js/perfil/config.js";
+    import { icons } from "./js/perfil/modules/icons.js";
+    import { esc } from "./js/perfil/modules/helpers.js";
+    import { initTheme } from "./js/perfil/modules/theme.js";
+    import { initShare } from "./js/perfil/modules/share.js";
+    import { initReveal } from "./js/perfil/modules/reveal.js";
+    import { initChat } from "./js/perfil/modules/chat.js";
+    import { notify } from "./js/perfil/modules/ui.js";
+
+    const avatar = document.getElementById("about-avatar");
+    if (avatar && profile.avatar) avatar.src = profile.avatar;
+
+    const footLine = document.getElementById("foot-line");
+    if (footLine) footLine.textContent = `© ${new Date().getFullYear()} ${profile.first} ${profile.last}`;
+
+    const socialsEl = document.getElementById("about-socials");
+    if (socialsEl && Array.isArray(socials)) {
+      socialsEl.innerHTML = socials
+        .map((s) => `
+          <a class="social-pill" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"
+             title="${esc(s.name)} (${esc(s.handle)})"
+             style="--brand:${esc(s.color)};--brand-rgb:${esc(s.rgb)}">
+            <span class="social-pill__icon" aria-hidden="true">${icons[s.icon] || ""}</span>
+            <span>${esc(s.name)}</span>
+          </a>`)
+        .join("");
+    }
+
+    const contentEl = document.getElementById("about-content");
+    const rawAbout = (profile.about || "").trim();
+    if (contentEl && rawAbout) {
+      contentEl.innerHTML = rawAbout
+        .split(/\n{2,}/)
+        .map((p) => `<p class="about__text">${esc(p).replace(/\n/g, "<br>")}</p>`)
+        .join("");
+    }
+
+    initTheme(document.getElementById("accent-btn"), notify);
+    initShare(document.getElementById("share-btn"), notify);
+    initChat(document.getElementById("chat-btn"), document.querySelector(".appbar__actions"), notify);
+    initReveal();
+  </script>
+</body>
+</html>

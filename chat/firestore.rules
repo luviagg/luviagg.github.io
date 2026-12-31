@@ -76,5 +76,33 @@ service cloud.firestore {
       }
     }
 
+    // ── PIXEL (LIENZO COLABORATIVO 500x500 · 1 PÍXEL / MIN) ─
+    match /pixel-chunks/{chunkId} {
+      allow read: if true;
+      allow create, update: if isSignedIn()
+        && chunkId.matches('^c_[0-9]_[0-9]$')
+        && request.resource.data.pixels is map
+        && (
+          isAdmin()
+          || !exists(/databases/$(database)/documents/pixel-cooldowns/$(request.auth.uid))
+          || request.time >= get(/databases/$(database)/documents/pixel-cooldowns/$(request.auth.uid)).data.lastPlacedAt + duration.value(60, 's')
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /pixel-cooldowns/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.lastPlacedAt == request.time;
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.lastPlacedAt == request.time
+        && (isAdmin() || request.time >= resource.data.lastPlacedAt + duration.value(60, 's'));
+      allow delete: if false;
+    }
+
   }
 }
