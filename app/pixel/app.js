@@ -404,7 +404,6 @@ function activateLocalFallback() {
   if (syncMode === "local") return;
   loadLocalBoard();
   setSyncMode("local", "🟡 Modo Local");
-  els.modeNotice.hidden = false;
   updateCoordHud();
   draw();
 }
@@ -786,7 +785,7 @@ function bindEvents() {
 
   const endPointer = (e) => {
     activePointers.delete(e.pointerId);
-    if (isPointerDown && !isDragging && e.target === canvas) {
+    if (isPointerDown && !isDragging) {
       const cell = screenToCell(e.clientX, e.clientY);
       if (cell) {
         const now = Date.now();

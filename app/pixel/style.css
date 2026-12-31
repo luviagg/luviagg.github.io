@@ -142,7 +142,7 @@ html, body {
   image-rendering: pixelated;
 }
 
-/* --- GLOBITOS FLOTANTES SOBRE EL PÍXEL --- */
+/* --- GLOBITOS FLOTANTES EN ARCO SOBRE EL PÍXEL --- */
 .pixel-bubbles {
   position: absolute;
   z-index: 30;
@@ -150,84 +150,90 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   pointer-events: none;
-  padding-bottom: 12px;
+  padding-bottom: 8px;
 }
 
 .bubble-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(12px);
-  pointer-events: auto;
-  animation: popIn 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+  animation: popIn 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes popIn {
-  from { opacity: 0; transform: scale(0.86) translateY(6px); }
+  from { opacity: 0; transform: scale(0.82) translateY(8px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .bubble-btn {
   position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-solid);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  background: transparent;
   color: var(--text);
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 1;
+  font-weight: 900;
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+  pointer-events: auto;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.35));
+  transition: transform 130ms ease, filter 130ms ease;
 }
-.bubble-btn:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.06);
-  border-color: var(--accent);
-}
+/* Arco flotante rodeando por arriba al píxel */
+.bubble-row .bubble-btn:nth-child(1) { transform: translateY(10px); }
+.bubble-row .bubble-btn:nth-child(2) { transform: translateY(-2px); }
+.bubble-row .bubble-btn:nth-child(3) { transform: translateY(10px); }
+
+.bubble-row .bubble-btn:nth-child(1):hover:not(:disabled) { transform: translateY(8px) scale(1.22); }
+.bubble-row .bubble-btn:nth-child(2):hover:not(:disabled) { transform: translateY(-4px) scale(1.22); }
+.bubble-row .bubble-btn:nth-child(3):hover:not(:disabled) { transform: translateY(8px) scale(1.22); }
+
 .bubble-btn.is-open {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.25);
+  filter: drop-shadow(0 0 6px rgb(var(--accent-rgb) / 0.75));
 }
 
 .bubble-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 9px;
-  height: 9px;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--accent);
-  border: 2px solid var(--surface-solid);
 }
 
 .bubble-swatch {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 2px solid rgba(15, 23, 42, 0.2);
+  border: 2px solid #ffffff;
   background: #ff3881;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
 }
 
 .bubble-btn--ok {
-  background: var(--green);
-  border-color: var(--green);
-  color: #fff;
-  font-size: 1.2rem;
-  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+  background: transparent;
+  border: none;
+  color: var(--green);
+  font-size: 1.45rem;
+  box-shadow: none;
 }
 .bubble-btn--ok:disabled {
-  opacity: 0.45;
+  opacity: 0.35;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
 /* Popovers flotantes de Texto y Colores */
