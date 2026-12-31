@@ -76,11 +76,11 @@ service cloud.firestore {
       }
     }
 
-    // ── PIXEL (LIENZO COLABORATIVO 500x500 · 1 PÍXEL / MIN) ─
+    // ── PIXEL (LIENZO PANORÁMICO 800x450 · 1 PÍXEL / MIN) ───
     match /pixel-chunks/{chunkId} {
       allow read: if true;
       allow create, update: if isSignedIn()
-        && chunkId.matches('^c_[0-9]_[0-9]$')
+        && chunkId.matches('^c_(1[0-5]|[0-9])_[0-8]$')
         && request.resource.data.pixels is map
         && (
           isAdmin()

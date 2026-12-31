@@ -111,7 +111,7 @@ export const projects = [
   },
   {
     name: "PIXEL",
-    desc: "Lienzo colaborativo de 500×500 (250.000 píxeles) donde la comunidad dibuja lo que quiera poniendo 1 píxel por usuario cada minuto.",
+    desc: "Lienzo panorámico 800×450 (360.000 píxeles) donde la comunidad dibuja, deja mensajes y tapa píxeles cada minuto.",
     href: "app/pixel/",
     icon: "grid"
   },

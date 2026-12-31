@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-theme="light" data-accent="pink">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>try{var t=localStorage.getItem("luvia_miniapps_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <style>html[data-theme="light"],html[data-theme="light"] body{background:#f6f8fb;color:#0f172a;}html[data-theme="dark"],html[data-theme="dark"] body{background:#07090f;color:#eef2f8;}</style>
+  <title>Mini Apps · Herramientas Random & Útiles · LuvIA GG</title>
+  <meta name="description" content="7 mini-apps 100% locales en el navegador: Ruleta de decisiones, Contador de ahorro/gasto, Reflejos y Aim CS, Ruido ambiente, Oráculo Argentino, Progreso del año y Contadores.">
+  <meta name="theme-color" content="#f6f8fb">
+  <link rel="canonical" href="https://luviagg.github.io/app/miniapps/">
+  <link rel="icon" href="../../img/1.webp" type="image/webp">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+
+  <!-- Barra superior con las 7 mini-apps -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="topbar__left">
+        <a class="back-pill" href="../../" title="Volver a LuvIA GG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          <span>LUVIA GG</span>
+        </a>
+        <span class="app-brand">Mini Apps</span>
+      </div>
+
+      <nav class="main-nav" aria-label="Elegir mini-app">
+        <button type="button" class="main-nav__btn is-active" data-tab="ruleta">🎡 Ruleta</button>
+        <button type="button" class="main-nav__btn" data-tab="ahorro">💸 Ahorro</button>
+        <button type="button" class="main-nav__btn" data-tab="reflejos">⚡ Reflejos</button>
+        <button type="button" class="main-nav__btn" data-tab="ambiente">🌧️ Ambiente</button>
+        <button type="button" class="main-nav__btn" data-tab="oraculo">🎱 Oráculo AR</button>
+        <button type="button" class="main-nav__btn" data-tab="progreso">📊 Progreso</button>
+        <button type="button" class="main-nav__btn" data-tab="contadores">🔢 Contadores</button>
+      </nav>
+
+      <div class="topbar__actions">
+        <button type="button" class="btn btn--ghost btn--sm" id="btn-theme-toggle" title="Cambiar entre tema claro y oscuro">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+          <span id="theme-label">Oscuro</span>
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm btn--icon" id="btn-export" title="Exportar datos guardados (JSON)" aria-label="Exportar JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm btn--icon" id="btn-import" title="Importar respaldo JSON" aria-label="Importar JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </button>
+        <input type="file" id="import-input" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- 1) RULETA DE DECISIONES -->
+    <section class="app-section" id="tab-ruleta" aria-label="Ruleta de decisiones">
+      <div class="section-head">
+        <div>
+          <h1>🎡 Ruleta de Decisiones</h1>
+          <p class="sub">¿No sabés qué cenar, qué mapa jugar o quién paga el pedido? Que decida el destino.</p>
+        </div>
+        <div class="presets-row" id="ruleta-presets">
+          <button type="button" class="chip-btn" data-preset="comidas">🍕 Comidas AR</button>
+          <button type="button" class="chip-btn" data-preset="cs">🎯 Mapas CS 1.6</button>
+          <button type="button" class="chip-btn" data-preset="sino">👍 Sí / No</button>
+          <button type="button" class="chip-btn" data-preset="pelis">🎬 Qué ver</button>
+        </div>
+      </div>
+
+      <div class="ruleta-layout">
+        <div class="card ruleta-stage">
+          <div class="wheel-wrap">
+            <div class="wheel-pointer" aria-hidden="true">▼</div>
+            <canvas id="ruleta-canvas" width="380" height="380"></canvas>
+          </div>
+          <div class="ruleta-result" id="ruleta-result">Tocá "Girar" para sortear</div>
+          <div class="ruleta-controls">
+            <button type="button" class="btn btn--primary btn--lg" id="btn-spin">🎲 Girar Ruleta</button>
+            <button type="button" class="btn btn--ghost" id="btn-ruleta-sound" title="Activar/silenciar sonido">🔊 Sonido</button>
+          </div>
+        </div>
+
+        <div class="card ruleta-editor">
+          <h3>Opciones de la ruleta</h3>
+          <form id="ruleta-add-form" class="inline-form">
+            <input type="text" id="ruleta-new-item" maxlength="40" placeholder="Agregar opción..." required>
+            <button type="submit" class="btn btn--primary btn--sm">+</button>
+          </form>
+          <ul class="option-list" id="ruleta-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2) CONTADOR DE AHORRO / GASTO EN VIVO -->
+    <section class="app-section" id="tab-ahorro" aria-label="Contador de ahorro y gasto" hidden>
+      <div class="section-head">
+        <div>
+          <h1>💸 ¿Cuánto ahorraste o gastaste?</h1>
+          <p class="sub">Contadores que suman en vivo segundo a segundo. Todo se guarda en tu navegador.</p>
+        </div>
+        <button type="button" class="btn btn--primary" id="btn-new-tracker">+ Nuevo contador</button>
+      </div>
+
+      <div class="card form-card" id="tracker-form-card" hidden>
+        <form id="tracker-form" class="grid-form">
+          <div class="field">
+            <label for="tr-name">¿De qué es?</label>
+            <input type="text" id="tr-name" maxlength="60" placeholder="Ej: Dejé el delivery / Gasto en café" required>
+          </div>
+          <div class="field">
+            <label for="tr-type">Tipo</label>
+            <select id="tr-type">
+              <option value="save">💚 Ahorro (dejé de gastar)</option>
+              <option value="spend">❤️ Gasto acumulado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tr-amount">Monto ($)</label>
+            <input type="number" id="tr-amount" min="1" step="any" placeholder="5000" required>
+          </div>
+          <div class="field">
+            <label for="tr-period">Frecuencia</label>
+            <select id="tr-period">
+              <option value="day">Por día</option>
+              <option value="week">Por semana</option>
+              <option value="month">Por mes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tr-start">Desde cuándo</label>
+            <input type="datetime-local" id="tr-start" required>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn--ghost" id="btn-cancel-tracker">Cancelar</button>
+            <button type="submit" class="btn btn--primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="trackers-grid" id="trackers-grid"></div>
+    </section>
+
+    <!-- 3) REFLEJOS, CPS Y MINI AIM (CS TRAINER) -->
+    <section class="app-section" id="tab-reflejos" aria-label="Medidor de reflejos y clics" hidden>
+      <div class="section-head">
+        <div>
+          <h1>⚡ Reflejos, CPS & Mini Aim</h1>
+          <p class="sub">Calentá la mano antes de entrar al servidor. Tus récords se guardan localmente.</p>
+        </div>
+        <div class="subtabs" role="tablist">
+          <button type="button" class="subtab is-active" data-reflex-mode="reaction">Reflejos (ms)</button>
+          <button type="button" class="subtab" data-reflex-mode="cps">CPS (5s)</button>
+          <button type="button" class="subtab" data-reflex-mode="aim">Mini Aim</button>
+        </div>
+      </div>
+
+      <!-- Modo 3A: Reflejos -->
+      <div class="card reflex-panel" id="reflex-reaction">
+        <div class="reflex-stats">
+          <span class="stat-pill">Último: <strong id="rx-last">--</strong></span>
+          <span class="stat-pill">Promedio (5): <strong id="rx-avg">--</strong></span>
+          <span class="stat-pill stat-pill--accent">Récord: <strong id="rx-best">--</strong></span>
+        </div>
+        <button type="button" class="reaction-pad is-idle" id="reaction-pad">
+          <span class="reaction-pad__title" id="rx-title">Hacé clic para empezar</span>
+          <span class="reaction-pad__sub" id="rx-sub">Cuando se ponga VERDE, hacé clic lo más rápido que puedas</span>
+        </button>
+      </div>
+
+      <!-- Modo 3B: CPS -->
+      <div class="card reflex-panel" id="reflex-cps" hidden>
+        <div class="reflex-stats">
+          <span class="stat-pill">Tiempo: <strong id="cps-time">5.0s</strong></span>
+          <span class="stat-pill">Clics: <strong id="cps-clicks">0</strong></span>
+          <span class="stat-pill">Velocidad: <strong id="cps-rate">0.0 CPS</strong></span>
+          <span class="stat-pill stat-pill--accent">Récord: <strong id="cps-best">--</strong></span>
+        </div>
+        <button type="button" class="cps-pad" id="cps-pad">
+          <span class="cps-pad__title" id="cps-title">¡Hacé clic acá a toda velocidad!</span>
+          <span class="cps-pad__sub" id="cps-sub">El cronómetro de 5 segundos arranca con tu primer clic</span>
+        </button>
+        <div class="center-row">
+          <button type="button" class="btn btn--ghost btn--sm" id="cps-reset">Reiniciar test</button>
+        </div>
+      </div>
+
+      <!-- Modo 3C: Mini Aim -->
+      <div class="card reflex-panel" id="reflex-aim" hidden>
+        <div class="reflex-stats">
+          <span class="stat-pill">Restantes: <strong id="aim-left">15</strong></span>
+          <span class="stat-pill">Tiempo: <strong id="aim-time">0.00s</strong></span>
+          <span class="stat-pill">Precisión: <strong id="aim-acc">100%</strong></span>
+          <span class="stat-pill stat-pill--accent">Mejor tiempo: <strong id="aim-best">--</strong></span>
+        </div>
+        <div class="aim-arena" id="aim-arena">
+          <div class="aim-overlay" id="aim-overlay">
+            <h3 id="aim-msg">Pegale a los 15 objetivos lo más rápido posible</h3>
+            <button type="button" class="btn btn--primary" id="aim-start">🎯 Empezar Mini Aim</button>
+          </div>
+          <button type="button" class="aim-target" id="aim-target" hidden aria-label="Objetivo"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4) RUIDO AMBIENTE (WEB AUDIO API) -->
+    <section class="app-section" id="tab-ambiente" aria-label="Mezclador de ruido ambiente" hidden>
+      <div class="section-head">
+        <div>
+          <h1>🌧️ Ruido Ambiente</h1>
+          <p class="sub">Generado 100% en tiempo real con Web Audio API (sin descargas). Ideal para estudiar, programar o dormir.</p>
+        </div>
+        <div class="presets-row">
+          <button type="button" class="btn btn--primary" id="amb-toggle">▶ Reproducir</button>
+          <button type="button" class="chip-btn" data-amb-preset="tormenta">⛈️ Tormenta</button>
+          <button type="button" class="chip-btn" data-amb-preset="fogata">🔥 Fogata</button>
+          <button type="button" class="chip-btn" data-amb-preset="focus">🧠 Focus</button>
+          <button type="button" class="chip-btn" data-amb-preset="reset">🔇 Silenciar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="amb-grid" id="amb-grid"></div>
+        <div class="amb-timer">
+          <span>⏲️ Apagado automático:</span>
+          <button type="button" class="chip-btn" data-amb-timer="0">Sin timer</button>
+          <button type="button" class="chip-btn" data-amb-timer="15">15 min</button>
+          <button type="button" class="chip-btn" data-amb-timer="30">30 min</button>
+          <button type="button" class="chip-btn" data-amb-timer="60">60 min</button>
+          <strong class="amb-timer__status" id="amb-timer-status">Desactivado</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5) ORÁCULO ARGENTINO (BOLA 8) -->
+    <section class="app-section" id="tab-oraculo" aria-label="Oráculo Argentino" hidden>
+      <div class="section-head">
+        <div>
+          <h1>🎱 Oráculo Argentino</h1>
+          <p class="sub">Preguntale cualquier duda existencial y recibí sabiduría 100% dudosa pero bien argenta.</p>
+        </div>
+      </div>
+
+      <div class="card oracle-stage">
+        <form id="oracle-form" class="oracle-form">
+          <input type="text" id="oracle-question" maxlength="120" placeholder="Ej: ¿Compro eso en MercadoLibre? ¿Sale un mix?" autocomplete="off">
+          <button type="submit" class="btn btn--primary">Consultar</button>
+        </form>
+
+        <button type="button" class="eight-ball" id="eight-ball" title="Tocá para consultar al Oráculo">
+          <span class="eight-ball__window">
+            <span class="eight-ball__answer" id="oracle-answer">8</span>
+          </span>
+        </button>
+
+        <p class="oracle-hint">Hacé clic en la bola o escribí tu pregunta arriba</p>
+        <div class="oracle-history" id="oracle-history"></div>
+      </div>
+    </section>
+
+    <!-- 6) PROGRESO DEL TIEMPO EN VIVO -->
+    <section class="app-section" id="tab-progreso" aria-label="Progreso del tiempo" hidden>
+      <div class="section-head">
+        <div>
+          <h1>📊 Progreso del Tiempo</h1>
+          <p class="sub">Barras en vivo con 6 decimales para ver cómo se va el año, el mes, la semana y el día.</p>
+        </div>
+      </div>
+
+      <div class="progress-grid" id="progress-grid"></div>
+    </section>
+
+    <!-- 7) CONTADORES DE PAVADAS -->
+    <section class="app-section" id="tab-contadores" aria-label="Contadores rápidos" hidden>
+      <div class="section-head">
+        <div>
+          <h1>🔢 Contadores de Pavadas</h1>
+          <p class="sub">Llevá la cuenta de mates, vasos de agua, muertes por AWP, partidas ganadas o lo que quieras.</p>
+        </div>
+        <form id="counter-add-form" class="inline-form">
+          <input type="text" id="counter-new-emoji" maxlength="4" value="🧉" class="emoji-in" aria-label="Emoji">
+          <input type="text" id="counter-new-name" maxlength="40" placeholder="Nuevo contador..." required>
+          <button type="submit" class="btn btn--primary btn--sm">+ Agregar</button>
+        </form>
+      </div>
+
+      <div class="counters-grid" id="counters-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Guardado 100% local en este navegador · <a href="../../">LUVIA GG</a> · <a href="../cuantofalta/">¿Cuánto Falta?</a></span>
+  </footer>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

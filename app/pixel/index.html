@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <script>try{var t=localStorage.getItem("luvia_pixel_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;}catch(e){}</script>
+  <style>html[data-theme="light"],html[data-theme="light"] body{background:#eef2f6;color:#0f172a;}html[data-theme="dark"],html[data-theme="dark"] body{background:#090c14;color:#eef2f8;}</style>
+  <title>PIXEL · Lienzo Panorámico 800×450 (1 píxel / min) · LuvIA GG</title>
+  <meta name="description" content="Lienzo panorámico colaborativo de 800×450 (360.000 píxeles). Pintá 1 píxel por minuto, dejá tu mensaje y tapá píxeles de otros.">
+  <meta name="theme-color" content="#eef2f6">
+  <link rel="canonical" href="https://luviagg.github.io/app/pixel/">
+  <link rel="icon" href="../../img/1.webp" type="image/webp">
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Barra superior compacta -->
+  <header class="topbar">
+    <div class="topbar__left">
+      <a class="back-pill" href="../../" title="Volver a LuvIA GG">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        <span>LUVIA GG</span>
+      </a>
+      <div class="brand">
+        <span class="brand__dot" aria-hidden="true"></span>
+        <h1>PIXEL</h1>
+      </div>
+      <span class="status-pill" id="sync-status" title="Estado de conexión">⏳ Conectando...</span>
+    </div>
+
+    <div class="topbar__center">
+      <div class="coord-pill" id="coord-pill" aria-live="polite">
+        <span id="coord-xy">(400, 225)</span>
+        <span class="coord-sep">·</span>
+        <span id="coord-author">Sin pintar</span>
+        <span class="coord-msg" id="coord-msg" hidden></span>
+      </div>
+    </div>
+
+    <div class="topbar__right">
+      <button type="button" class="btn btn--sm" id="btn-grid" title="Mostrar u ocultar grilla">Grilla</button>
+      <button type="button" class="btn btn--sm" id="btn-download" title="Descargar el lienzo como PNG">PNG</button>
+      <button type="button" class="btn btn--sm" id="btn-theme" title="Cambiar tema claro/oscuro">
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+      </button>
+      <button type="button" class="btn btn--sm btn--google" id="btn-auth" title="Iniciar sesión con Google para pintar online">
+        <span id="auth-label">Entrar con Google</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Escenario del lienzo panorámico -->
+  <main class="viewport" id="viewport" aria-label="Lienzo panorámico colaborativo de píxeles">
+    <canvas id="pixel-canvas"></canvas>
+
+    <!-- GLOBITOS FLOTANTES al hacer clic en un píxel -->
+    <div class="pixel-bubbles" id="pixel-bubbles" hidden>
+      <!-- Popover de mensaje (se abre con globito 1) -->
+      <div class="bubble-popover bubble-popover--msg" id="popover-msg" hidden>
+        <input type="text" id="pixel-msg-input" maxlength="26" placeholder="Mensaje único (máx. 26)..." autocomplete="off" aria-label="Mensaje del píxel (máximo 26 caracteres)">
+        <span class="msg-counter" id="pixel-msg-count">0/26</span>
+      </div>
+
+      <!-- Popover de colores (se abre con globito 2) -->
+      <div class="bubble-popover bubble-popover--colors" id="popover-colors" hidden>
+        <div class="palette-grid" id="palette" role="radiogroup" aria-label="Elegir color"></div>
+      </div>
+
+      <!-- Fila de 3 globitos flotantes: Texto | Color | OK -->
+      <div class="bubble-row">
+        <button type="button" class="bubble-btn" id="bubble-msg-btn" title="Agregar texto (máx. 26 caracteres)" aria-label="Agregar texto">
+          <span>💬</span>
+          <span class="bubble-badge" id="bubble-msg-dot" hidden></span>
+        </button>
+        <button type="button" class="bubble-btn bubble-btn--color" id="bubble-color-btn" title="Elegir color" aria-label="Elegir color">
+          <span class="bubble-swatch" id="selected-swatch"></span>
+        </button>
+        <button type="button" class="bubble-btn bubble-btn--ok" id="btn-paint" title="Pintar este píxel (o hacé doble clic)" aria-label="Confirmar y pintar píxel">
+          ✓
+        </button>
+      </div>
+    </div>
+
+    <!-- Controles flotantes de zoom -->
+    <div class="zoom-controls" aria-label="Controles de zoom">
+      <button type="button" class="zoom-btn" id="btn-zoom-in" title="Acercar (+)" aria-label="Acercar">+</button>
+      <span class="zoom-level" id="zoom-level">2×</span>
+      <button type="button" class="zoom-btn" id="btn-zoom-out" title="Alejar (-)" aria-label="Alejar">−</button>
+      <button type="button" class="zoom-btn" id="btn-center" title="Centrar lienzo" aria-label="Centrar lienzo">⌖</button>
+    </div>
+
+    <!-- Aviso de modo local -->
+    <div class="mode-notice" id="mode-notice" hidden>
+      <span>⚡ <strong>Modo local activo:</strong> podés pintar igual (guardado en este navegador). Para activar el lienzo global multijugador, publicá <code>chat/firestore.rules</code> en Firebase Console.</span>
+      <button type="button" class="notice-close" id="btn-close-notice" aria-label="Cerrar aviso">×</button>
+    </div>
+  </main>
+
+  <!-- Barra inferior minimalista: cooldown + tip de doble clic + contador -->
+  <footer class="dock dock--slim" aria-label="Estado del contador y ayuda">
+    <div class="dock__slim-inner">
+      <div class="cooldown-box" id="cooldown-box" aria-live="polite">
+        <div class="cooldown-box__row">
+          <span class="cooldown-dot" id="cooldown-dot"></span>
+          <span id="cooldown-text">Listo · 1 píxel por minuto</span>
+        </div>
+        <div class="cooldown-bar">
+          <div class="cooldown-bar__fill" id="cooldown-fill" style="width:100%"></div>
+        </div>
+      </div>
+
+      <span class="dock-tip">💡 <strong>Clic</strong> en un píxel para abrir globitos · <strong>Doble clic</strong> para pintar directo</span>
+
+      <div class="dock__right">
+        <span class="active-color-pill" title="Color guardado">
+          <span class="active-color-pill__dot" id="footer-swatch"></span>
+          <span id="footer-color-name">Rosa neón</span>
+        </span>
+        <span class="pixel-count" id="pixel-count" title="Píxeles pintados en el lienzo">0 px</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -57,7 +57,7 @@ export const projectMeta = {
     category: "Comunidad",
     badge: "1 PX / MIN",
     featured: false,
-    stack: ["Canvas 2D", "Firebase", "500×500"],
+    stack: ["Canvas 2D", "Firebase", "800×450"],
     cta: "Pintar en PIXEL"
   },
   "http://127.0.0.1:8000": {

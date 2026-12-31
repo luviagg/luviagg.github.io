@@ -263,6 +263,7 @@ Web para la comunidad de Counter-Strike 1.6 con:
   - Integrada en portada (`js/perfil/config.js`, `js/perfil/portfolio.js`, ícono `grid` en `icons.js`), `clasica.html`, `admin.html`, `server.js` y `sitemap.xml`.
   - **Ampliación a `500×500` (250.000 píxeles):** subido de `100×100` a `500×500` en 100 chunks `50×50` (`c_0_0..c_9_9`), con culling por viewport en Canvas para mantener 60 FPS, zoom `0.8×–32×` y descarga PNG `2000×2000`. Reglas actualizadas en `chat/firestore.rules`.
   - **Modo Admin sin cooldown + mensajes de 26 caracteres + tapar píxeles:** `myluvia.gg@gmail.com` pinta sin espera de 1 minuto (UI + Firestore rules); cada píxel acepta un mensaje opcional de hasta 26 caracteres visible en el HUD al pasar el cursor o seleccionar; cualquier usuario puede sobrescribir/tapar píxeles ajenos ("Tapar píxel" + toast).
+  - **Lienzo panorámico `800×450` + globitos flotantes + doble clic:** ampliado a formato widescreen `16:9` (`800×450` = 360.000 píxeles en 144 chunks `50×50`); al hacer clic en un píxel aparecen 3 globitos flotantes (**💬 Texto**, **🎨 Color**, **✓ Pintar**); doble clic pinta directo con el color guardado en `localStorage`; el mensaje se resetea automáticamente en cada pintada. Reglas actualizadas en `chat/firestore.rules`.
 
 
 
